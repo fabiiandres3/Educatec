@@ -1854,9 +1854,9 @@ def configuracion_alumnos(request):
 @login_required
 def _configuracion_cuenta(request):
     rol = (
-        "administrador"
-        if request.user.is_superuser
-        else request.user.rol.nombre.lower().strip() if request.user.rol else ""
+        request.user.rol.nombre.lower().strip() if request.user.rol
+        else "administrador" if request.user.is_superuser
+        else ""
     )
     bases = {
         "docente": "paneles/docentes/base.html",

@@ -92,8 +92,10 @@ def notificaciones(request):
                     tarea_id = tarea.pk
             if tarea_id:
                 aviso.url = reverse("responder_tarea_alumno", kwargs={"tarea_id": tarea_id})
-    rol = "administrador" if request.user.is_superuser else (
-        request.user.rol.nombre.lower().strip() if request.user.rol else ""
+    rol = (
+        request.user.rol.nombre.lower().strip() if request.user.rol
+        else "administrador" if request.user.is_superuser
+        else ""
     )
     bases = {
         "administrador": "admin/base_admin.html",
@@ -235,7 +237,7 @@ def redireccionar_por_rol(request):
 
     # Los superusuarios creados con createsuperuser pueden no tener un rol
     # asociado; en ese caso deben entrar al panel administrativo.
-    if request.user.is_superuser:
+    if request.user.is_superuser and not request.user.rol:
         return redirect("dashboard_administrador")
 
     # -----------------------------------------------------
