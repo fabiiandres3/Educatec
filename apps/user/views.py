@@ -32,7 +32,8 @@ from apps.user import decorators
 from apps.user.tokens import email_verification_token
 
 from apps.eventos.models import Evento
-from apps.alumnos.models import Alumnos
+from apps.alumnos.models import Acudiente, Alumnos
+from apps.docentes.models import Docente
 from apps.tareas.models import Tareas
 
 
@@ -226,99 +227,47 @@ def secundaria(request):
 
 
 def redireccionar_por_rol(request):
-
-    # -----------------------------------------------------
-    # USUARIO NO AUTENTICADO
-    # -----------------------------------------------------
-
     if not request.user.is_authenticated:
-
         return redirect("login")
 
-    # Los superusuarios creados con createsuperuser pueden no tener un rol
-    # asociado; en ese caso deben entrar al panel administrativo.
-    if request.user.is_superuser and not request.user.rol:
-        return redirect("dashboard_administrador")
+    # Lee el rol persistido para no decidir el panel usando una instancia vieja.
+    usuario = request.user
+    usuario.refresh_from_db(fields=["rol", "is_superuser"])
+    rol = usuario.rol.nombre.strip().casefold() if usuario.rol else ""
 
-    # -----------------------------------------------------
-    # USUARIO SIN ROL
-    # -----------------------------------------------------
-
-    if not request.user.rol:
-
+    if not rol:
+        if usuario.is_superuser:
+            return redirect("dashboard_administrador")
         logout(request)
-
         return redirect("login")
 
-    # -----------------------------------------------------
-    # OBTENER ROL
-    # -----------------------------------------------------
-
-    rol = (
-        request.user.rol.nombre
-        .lower()
-        .strip()
-    )
-
-    # -----------------------------------------------------
-    # ADMINISTRADOR
-    # -----------------------------------------------------
-
-    if rol == "administrador":
-
-        return redirect(
-            "dashboard_administrador"
+    if rol in {"administrador", "admin"}:
+        return redirect("dashboard_administrador")
+    if rol == "docente":
+        Docente.objects.get_or_create(usuario=usuario)
+        return redirect("dashboard_docente")
+    if rol == "alumno":
+        Alumnos.objects.get_or_create(
+            usuario=usuario,
+            defaults={"fecha_nacimiento": usuario.fecha_nacimiento},
         )
-
-    # -----------------------------------------------------
-    # DOCENTE
-    # -----------------------------------------------------
-
-    elif rol == "docente":
-
-        return redirect(
-            "dashboard_docente"
+        return redirect("dashboard_alumnos")
+    if rol == "acudiente":
+        Acudiente.objects.get_or_create(
+            usuario=usuario,
+            defaults={
+                "telefono": usuario.telefono,
+                "direccion": usuario.direccion,
+            },
         )
+        return redirect("dashboard_acudiente")
+    if rol == "usuario":
+        return redirect("verificacion")
 
-    # -----------------------------------------------------
-    # ALUMNO
-    # -----------------------------------------------------
-
-    elif rol == "alumno":
-
-        return redirect(
-            "dashboard_alumnos"
-        )
-
-    # -----------------------------------------------------
-    # ACUDIENTE
-    # -----------------------------------------------------
-
-    elif rol == "acudiente":
-
-        return redirect(
-            "dashboard_acudiente"
-        )
-
-    # -----------------------------------------------------
-    # USUARIO
-    # -----------------------------------------------------
-
-    elif rol == "usuario":
-
-        return redirect(
-            "verificacion"
-        )
-
-    # -----------------------------------------------------
-    # ROL DESCONOCIDO
-    # -----------------------------------------------------
-
+    if usuario.is_superuser:
+        return redirect("dashboard_administrador")
     logout(request)
-
     return redirect("login")
-
-# =========================================================
 # REGISTRO DE USUARIO
 # =========================================================
 
