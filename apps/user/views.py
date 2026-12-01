@@ -304,8 +304,8 @@ def Registrar_usuario(request):
             # -------------------------------------------------
 
             rol_usuario, _ = Roles.objects.get_or_create(
-                nombre__iexact="usuario",
-                defaults={"nombre": "Usuario"},
+                nombre__iexact="alumno",
+                defaults={"nombre": "Alumno"},
             )
 
             # -------------------------------------------------
@@ -325,101 +325,15 @@ def Registrar_usuario(request):
             # -------------------------------------------------
 
             usuario.set_password(password)
+            # La cuenta queda activa para iniciar sesión sin verificación por correo.
 
-            # -------------------------------------------------
-            # La cuenta queda desactivada
-            # hasta verificar el correo
-            # -------------------------------------------------
-
-            usuario.is_active = False
-
-            # -------------------------------------------------
-            # Guardar usuario
-            # -------------------------------------------------
-
+            usuario.is_active = True
             usuario.save()
-
-            # -------------------------------------------------
-            # Generar token de verificación
-            # -------------------------------------------------
-
-            token = email_verification_token.make_token(usuario)
-
-            # -------------------------------------------------
-            # Codificar ID del usuario
-            # -------------------------------------------------
-
-            uid = urlsafe_base64_encode(force_bytes(usuario.pk))
-
-            # -------------------------------------------------
-            # Crear enlace de verificación
-            # -------------------------------------------------
-
-            verification_url = request.build_absolute_uri(
-                reverse("verificar_correo", kwargs={"uidb64": uid, "token": token})
-            )
-
-            # -------------------------------------------------
-            # Enviar correo de verificación
-            # -------------------------------------------------
-
-            try:
-                send_mail(
-                    subject=("Verifica tu cuenta de Educatec"),
-                    message=(
-                        f"Hola "
-                        f"{usuario.first_name or usuario.username},\n\n"
-                        "Gracias por registrarte "
-                        "en Educatec.\n\n"
-                        "Tu cuenta ha sido creada correctamente, "
-                        "pero debes verificar tu correo electrónico "
-                        "antes de poder iniciar sesión.\n\n"
-                        "Haz clic en el siguiente enlace "
-                        "para verificar tu correo:\n\n"
-                        f"{verification_url}\n\n"
-                        "Después de verificar tu correo "
-                        "podrás iniciar sesión normalmente.\n\n"
-                        "Si tú no creaste esta cuenta, "
-                        "puedes ignorar este mensaje."
-                    ),
-                    from_email=(settings.DEFAULT_FROM_EMAIL),
-                    recipient_list=[usuario.email],
-                    fail_silently=False,
-                )
-
-            except Exception:
-                # -------------------------------------------------
-                # Si el correo no pudo enviarse,
-                # eliminar la cuenta creada
-                # -------------------------------------------------
-
-                usuario.delete()
-
-                messages.error(
-                    request,
-                    "No se pudo enviar el correo "
-                    "de verificación. "
-                    "La cuenta no fue creada. "
-                    "Inténtalo nuevamente.",
-                )
-
-                return render(request, "login/registrar_usuario.html", {"form": form})
-
-            # -------------------------------------------------
-            # Mostrar mensaje de éxito
-            # -------------------------------------------------
 
             messages.success(
                 request,
-                "Cuenta creada correctamente. "
-                "Hemos enviado un enlace de verificación "
-                "a tu correo electrónico. "
-                "Revisa tu bandeja de entrada o spam.",
+                "Cuenta de alumno creada correctamente. Ya puedes iniciar sesión.",
             )
-
-            # -------------------------------------------------
-            # Ir al login
-            # -------------------------------------------------
 
             return redirect("login")
 
