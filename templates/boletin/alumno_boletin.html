@@ -1,7 +1,105 @@
 {% extends 'paneles/alumnos/base.html' %}
 {% block title %}Mis boletines{% endblock %}
 {% block active_boletines %}active{% endblock %}
-{% block content %}<div class="container-fluid py-3"><h2>Mis boletines</h2><form method="get" class="row g-2 mb-4"><div class="col-md-4"><select class="form-select" name="periodo"><option value="">Seleccione un periodo</option>{% for p in periodos %}<option value="{{ p.id }}" {% if periodo.id == p.id %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div><div class="col-md-2"><button class="btn btn-primary">Consultar</button></div></form>{% if periodo %}{% include 'boletin/partials/detalle.html' %}<a class="btn btn-outline-danger" href="{% url 'descargar_boletin_pdf' alumno.id periodo.id %}">Descargar PDF</a>{% endif %}</div>
+{% block content %}
+<div class="student-bulletins-page">
+    <header class="bulletins-hero">
+        <div class="bulletins-hero-icon" aria-hidden="true"><i class="fa-solid fa-file-lines"></i></div>
+        <div>
+            <span class="bulletins-eyebrow">INFORMES ACADÉMICOS</span>
+            <h1>Mis boletines</h1>
+            <p>Consulta tu desempeño y las observaciones de tus docentes por período.</p>
+        </div>
+    </header>
+
+    <section class="bulletins-filter-card" aria-labelledby="bulletinsFilterTitle">
+        <div class="bulletins-section-heading">
+            <span class="bulletins-section-icon"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></span>
+            <div>
+                <h2 id="bulletinsFilterTitle">Selecciona un período</h2>
+                <p>Elige el período académico que quieres consultar.</p>
+            </div>
+        </div>
+        <form method="get" class="bulletins-filter-form">
+            <span class="bulletins-filter-label">Año y período académico</span>
+            <div class="bulletins-filter-controls">
+                <select class="form-select" name="anio" id="bulletinsYear" aria-label="Filtrar por año">
+                    {% for anio in anios %}
+                        <option value="{{ anio }}" {% if anio_seleccionado == anio|stringformat:'s' %}selected{% endif %}>Año {{ anio }}</option>
+                    {% empty %}
+                        <option value="">Sin años disponibles</option>
+                    {% endfor %}
+                </select>
+                <select class="form-select" name="periodo" id="bulletinsPeriod" aria-label="Filtrar por período académico">
+                    <option value="">Seleccione un período</option>
+                    {% for p in periodos %}
+                        <option value="{{ p.id }}" {% if periodo.id == p.id %}selected{% endif %}>{{ p }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="bulletins-submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Consultar</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="bulletins-periods" aria-labelledby="bulletinsPeriodsTitle">
+        <div class="bulletins-periods-heading">
+            <div>
+                <span class="bulletins-eyebrow">RESUMEN ACADÉMICO</span>
+                <h2 id="bulletinsPeriodsTitle">Boletines por período</h2>
+            </div>
+            <span class="bulletins-year-chip">{{ anio_seleccionado|default:"Todos los años" }}</span>
+        </div>
+        {% if periodos_resumen %}
+            <div class="bulletins-period-grid">
+                {% for item in periodos_resumen %}
+                    <article class="bulletin-period-card">
+                        <div class="bulletin-period-card-top">
+                            <h3>{{ item.periodo }}</h3>
+                            <span class="bulletin-status bulletin-status-{{ item.clase_estado }}">{{ item.estado }}</span>
+                        </div>
+                        <div class="bulletin-period-stats">
+                            <div><span>Promedio</span><strong>{% if item.promedio is not None %}{{ item.promedio|floatformat:2 }}{% else %}—{% endif %}</strong></div>
+                            <div><span>Materias evaluadas</span><strong>{{ item.materias_calificadas }}</strong></div>
+                            <div><span>Pendientes</span><strong>{{ item.materias_pendientes }}</strong></div>
+                        </div>
+                        {% if item.materias_calificadas %}
+                            <div class="bulletin-period-actions">
+                                <a class="bulletins-period-view" href="?anio={{ item.periodo.anio }}&amp;periodo={{ item.periodo.id }}">Ver boletín</a>
+                                <a class="bulletins-period-pdf" href="{% url 'descargar_boletin_pdf' alumno.id item.periodo.id %}" aria-label="Descargar PDF de {{ item.periodo }}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>PDF</span></a>
+                            </div>
+                        {% else %}
+                            <p class="bulletin-period-note">Aún no hay calificaciones para este período.</p>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bulletins-no-periods">No hay períodos académicos disponibles todavía.</div>
+        {% endif %}
+    </section>
+
+    {% if periodo %}
+        <section class="bulletins-selected-summary" aria-label="Resumen del boletín seleccionado">
+            <div class="bulletins-selected-heading">
+                <span class="bulletins-section-icon"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></span>
+                <div><strong>Resumen de {{ periodo }}</strong><small>Estado: {{ estado_periodo_seleccionado }}</small></div>
+            </div>
+            <div class="bulletins-selected-stats">
+                <div><span>Promedio</span><strong>{% if promedio is not None %}{{ promedio|floatformat:2 }}{% else %}—{% endif %}</strong></div>
+                <div><span>Materias evaluadas</span><strong>{{ materias_calificadas }}</strong></div>
+                <div><span>Materias pendientes</span><strong>{{ materias_pendientes }}</strong></div>
+            </div>
+        </section>
+        <div class="bulletins-report-wrap">
+            {% include 'boletin/partials/detalle.html' %}
+        </div>
+        <div class="bulletins-actions">
+            <a class="bulletins-download" href="{% url 'descargar_boletin_pdf' alumno.id periodo.id %}">
+                <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Descargar boletín en PDF
+            </a>
+        </div>
+    {% endif %}
+</div>
 <style>
     .student-bulletins-page { --bulletin-ink:#202c43; --bulletin-muted:#78849a; --bulletin-line:#e8edf5; width:100%; max-width:1480px; margin:0 auto; padding:22px 14px 48px; color:var(--bulletin-ink); }
     .student-bulletins-page, .student-bulletins-page * { box-sizing:border-box; }

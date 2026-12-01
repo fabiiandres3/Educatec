@@ -7,7 +7,7 @@
     const icon = button.querySelector("i");
     const mobileQuery = window.matchMedia("(max-width: 768px)");
     const supportsDesktopCollapse = Boolean(document.querySelector(".main-content"));
-    const storageKey = "educatec-admin-sidebar-collapsed";
+    const storageKey = button.dataset.storageKey || "educatec-admin-sidebar-collapsed";
 
     function setMenuOpen(open) {
         sidebar.classList.toggle("is-open", open);
@@ -68,6 +68,9 @@
     if (!button.hasAttribute("onclick")) {
         button.addEventListener("click", function () {
             if (mobileQuery.matches) setMenuOpen(!sidebar.classList.contains("is-open"));
+            else if (supportsDesktopCollapse) {
+                setCollapsed(!document.body.classList.contains("sidebar-collapsed"));
+            }
         });
     }
 

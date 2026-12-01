@@ -940,200 +940,46 @@ html[data-theme="dark"] .sin-eventos p { color:#adbbd2; }
     </div>
 
 
-    <!-- =================================================
-         LISTADO DE EVENTOS
-    ================================================== -->
-
-    {% if eventos %}
-
-        <div class="eventos-grid">
-
-            {% for evento in eventos %}
-
-                <article class="evento-card">
-
-
-                    <!-- =====================================
-                         IMAGEN
-                    ====================================== -->
-
-                    {% if evento.imagen %}
-
-                        <div class="evento-imagen-wrapper">
-
-                            <img
-                                src="{{ evento.imagen.url }}"
-                                alt="{{ evento.titulo }}"
-                                class="evento-imagen"
-                            >
-
-                            <div class="evento-fecha-badge">
-
-                                <span class="evento-fecha-dia">
-                                    {{ evento.fecha|date:"d" }}
-                                </span>
-
-                                <span class="evento-fecha-mes">
-                                    {{ evento.fecha|date:"M" }}
-                                </span>
-
-                            </div>
-
-                        </div>
-
-                    {% else %}
-
-                        <div class="evento-placeholder">
-                            📅
-                        </div>
-
-                    {% endif %}
-
-
-                    <!-- =====================================
-                         CONTENIDO
-                    ====================================== -->
-
-                    <div class="evento-contenido">
-
-
-                        <!-- =================================
-                             BADGES
-                        ================================== -->
-
-                        <div class="evento-badges">
-
-                            {% if evento.tipo %}
-
-                                <span class="evento-tipo">
-                                    ● {{ evento.get_tipo_display }}
-                                </span>
-
-                            {% endif %}
-
-                            {% if evento.publico %}
-
-                                <span class="evento-publico">
-                                    {{ evento.get_publico_display }}
-                                </span>
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <!-- =================================
-                             TÍTULO
-                        ================================== -->
-
-                        <div class="evento-titulo">
-
-                            {{ evento.titulo }}
-
-                        </div>
-
-
-                        <!-- =================================
-                             FECHA Y HORA
-                        ================================== -->
-
-                        <div class="evento-info">
-
-                            <span class="evento-info-icon">
-                                ◷
-                            </span>
-
-                            <span>
-
-                                {{ evento.fecha|date:"d/m/Y" }}
-
-                                {% if evento.hora %}
-
-                                    · {{ evento.hora|time:"H:i" }}
-
-                                {% endif %}
-
-                            </span>
-
-                        </div>
-
-
-                        <!-- =================================
-                             DESCRIPCIÓN
-                        ================================== -->
-
-                        {% if evento.descripcion %}
-
-                            <div class="evento-divider"></div>
-
-                            <div class="evento-descripcion">
-
-                                {{ evento.descripcion }}
-
-                            </div>
-
-                        {% endif %}
-
-
-                        <!-- =================================
-                             VIDEO
-                        ================================== -->
-
-                        {% if evento.video %}
-
-                            <div class="evento-video">
-
-                                <a
-                                    href="{{ evento.video }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
-
-                                    <span>
-                                        ▶
-                                    </span>
-
-                                    Ver video del evento
-
-                                </a>
-
-                            </div>
-
-                        {% endif %}
-
-
-                    </div>
-
-                </article>
-
-            {% endfor %}
-
-        </div>
-
-
-    {% else %}
-
-
-        <!-- =================================================
-             SIN EVENTOS
-        ================================================== -->
-
-        <div class="sin-eventos">
-
-            <div class="sin-eventos-icon">
-                📅
+    <div class="eventos-tools" role="search" aria-label="Buscar y filtrar pr&oacute;ximos eventos">
+        <label class="eventos-search">
+            <span class="visually-hidden">Buscar eventos</span>
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input id="eventSearch" type="search" placeholder="Buscar evento" autocomplete="off">
+        </label>
+        <label class="eventos-type-filter">
+            <span class="visually-hidden">Filtrar por tipo de evento</span>
+            <select id="eventTypeFilter" aria-label="Filtrar por tipo de evento">
+                <option value="">Todos los tipos</option>
+                {% for tipo, etiqueta in tipos_evento %}
+                    <option value="{{ tipo }}">{{ etiqueta }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <span class="eventos-results-count" id="upcomingCount">{{ eventos_proximos|length }} pr&oacute;ximos</span>
+    </div>
+
+    <div class="eventos-grid" id="upcomingEventsGrid">
+        {% for evento in eventos_proximos %}
+            {% include "admin/eventos/_evento_card_alumno.html" with evento=evento proximo=True %}
+        {% empty %}
+            <div class="sin-eventos" id="upcomingEmpty">
+                <div class="sin-eventos-icon"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i></div>
+                <h4>No hay pr&oacute;ximos eventos</h4>
+                <p>Cuando se publique una nueva actividad para alumnos, aparecer&aacute; aqu&iacute;.</p>
             </div>
+        {% endfor %}
+    </div>
+    <div class="eventos-no-match" id="eventsNoMatch" hidden>No encontramos pr&oacute;ximos eventos con esos filtros.</div>
 
-            <h4>
-                No hay eventos disponibles
-            </h4>
-
-            <p>
-                Actualmente no hay eventos publicados para alumnos.
-            </p>
-
-        </div>
-
+    {% if eventos_pasados %}
+        <details class="eventos-past-section">
+            <summary><span><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Eventos pasados</span><b>{{ eventos_pasados|length }}</b></summary>
+            <div class="eventos-grid eventos-past-grid">
+                {% for evento in eventos_pasados %}
+                    {% include "admin/eventos/_evento_card_alumno.html" with evento=evento proximo=False %}
+                {% endfor %}
+            </div>
+        </details>
     {% endif %}
 
 
@@ -1141,5 +987,32 @@ html[data-theme="dark"] .sin-eventos p { color:#adbbd2; }
 
 
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const cards = Array.from(document.querySelectorAll("#upcomingEventsGrid [data-event-card]"));
+    const search = document.getElementById("eventSearch");
+    const typeFilter = document.getElementById("eventTypeFilter");
+    const count = document.getElementById("upcomingCount");
+    const noMatch = document.getElementById("eventsNoMatch");
+    const normalize = value => String(value || "").toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    function filterEvents() {
+        const query = normalize(search.value.trim());
+        let visible = 0;
+        cards.forEach(function (card) {
+            const matches = (!query || normalize(card.dataset.eventSearch).includes(query))
+                && (!typeFilter.value || card.dataset.eventType === typeFilter.value);
+            card.hidden = !matches;
+            if (matches) visible += 1;
+        });
+        count.textContent = visible + (visible === 1 ? " próximo" : " próximos");
+        noMatch.hidden = visible > 0 || cards.length === 0;
+    }
+
+    search.addEventListener("input", filterEvents);
+    typeFilter.addEventListener("change", filterEvents);
+});
+</script>
 
 {% endblock %}

@@ -535,6 +535,10 @@
                 {% endfor %}
             </select>
         </div>
+        <div class="filter-group schedule-search">
+            <label for="scheduleSearch">Buscar materia o docente</label>
+            <input id="scheduleSearch" type="search" placeholder="Ej. Matemáticas o docente" autocomplete="off">
+        </div>
 
         <div class="filter-group">
             <label for="cursoSelect">Curso</label>
@@ -550,7 +554,20 @@
                 {% endif %}
             </select>
         </div>
+        <a class="schedule-download-button" id="downloadSchedulePdf" href="{% url 'descargar_horario_alumno_pdf' %}" download>
+            <i class="fas fa-file-pdf" aria-hidden="true"></i>
+            Descargar horario PDF
+        </a>
     </div>
+
+    <section class="schedule-next-class" id="nextClassCard" hidden aria-live="polite">
+        <div class="schedule-next-icon"><i class="fas fa-bell" aria-hidden="true"></i></div>
+        <div class="schedule-next-copy">
+            <strong id="nextClassSubject">Tu próxima clase</strong>
+            <span id="nextClassTeacher"></span>
+        </div>
+        <div class="schedule-next-when" id="nextClassWhen"></div>
+    </section>
 
     <!-- RESULTADOS -->
     <div class="schedule-grid" id="scheduleGrid"></div>
@@ -576,6 +593,13 @@ document.addEventListener("DOMContentLoaded", function () {
     const cursoSelect = document.getElementById("cursoSelect");
     const grid = document.getElementById("scheduleGrid");
     const noSchedules = document.getElementById("noSchedules");
+    const downloadPdf = document.getElementById("downloadSchedulePdf");
+    const searchInput = document.getElementById("scheduleSearch");
+    const nextClassCard = document.getElementById("nextClassCard");
+    const nextClassSubject = document.getElementById("nextClassSubject");
+    const nextClassTeacher = document.getElementById("nextClassTeacher");
+    const nextClassWhen = document.getElementById("nextClassWhen");
+    const pdfUrl = "{% url 'descargar_horario_alumno_pdf' %}";
 
     let rawData = [];
     const datosEl = document.getElementById("horarios-data");
@@ -587,7 +611,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    const dias = ["lunes", "martes", "miercoles", "jueves", "viernes"];
+    const dias = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
+    const nombresDias = { lunes:"Lunes", martes:"Martes", miercoles:"Miércoles", jueves:"Jueves", viernes:"Viernes", sabado:"Sábado" };
+    const diaActual = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"][new Date().getDay()];
 
     const bloques = [
         { inicio: "06:00", fin: "07:00" },
@@ -656,13 +682,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     <col class="time-column">
                     <col class="day-column"><col class="day-column">
                     <col class="day-column"><col class="day-column">
-                    <col class="day-column">
+                    <col class="day-column"><col class="day-column">
                 </colgroup>
                 <thead>
                     <tr>
                         <th>Hora</th>
-                        <th>Lunes</th><th>Martes</th><th>Miércoles</th>
-                        <th>Jueves</th><th>Viernes</th>
+                        ${dias.map(dia => `<th${dia === diaActual ? ' class="is-today" aria-current="date"' : ""}>${nombresDias[dia]}</th>`).join("")}
                     </tr>
                 </thead>
                 <tbody>
@@ -681,7 +706,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     return normalizarDia(h.dia) === dia
                         && coincide(h, bloque.inicio, bloque.fin);
                 });
-                html += "<td>" + renderCelda(encontrado || null) + "</td>";
+                html += `<td${dia === diaActual ? ' class="is-today"' : ""}>` + renderCelda(encontrado || null) + "</td>";
             });
             html += "</tr>";
         });
@@ -689,6 +714,43 @@ document.addEventListener("DOMContentLoaded", function () {
         html += "</tbody></table>";
 
         return '<div class="schedule-table-wrapper">' + html + '</div>';
+    }
+
+    function renderAgendaMovil(items) {
+        const ordenDias = dias.includes(diaActual) ? [diaActual].concat(dias.filter(d => d !== diaActual)) : dias;
+        return `
+            <div class="schedule-mobile-view" aria-label="Horario organizado por día">
+                ${ordenDias.map(function (dia) {
+                    const clases = items.filter(function (item) {
+                        return normalizarDia(item.dia) === dia;
+                    }).sort(function (a, b) {
+                        return minutos(a.horaInicio) - minutos(b.horaInicio);
+                    });
+                    return `
+                        <section class="schedule-day-card${dia === diaActual ? " is-today" : ""}">
+                            <h3 class="schedule-day-heading">
+                                ${nombresDias[dia]}
+                                ${dia === diaActual ? '<span class="schedule-today-tag">Hoy</span>' : ""}
+                                <span class="schedule-day-count">${clases.length} ${clases.length === 1 ? "clase" : "clases"}</span>
+                            </h3>
+                            <div class="schedule-day-items">
+                                ${clases.length ? clases.map(function (clase) {
+                                    return `
+                                        <article class="schedule-mobile-item">
+                                            <time class="schedule-mobile-time">${escapeHTML(clase.horaInicio)} – ${escapeHTML(clase.horaFin)}</time>
+                                            <div class="schedule-mobile-copy">
+                                                <strong>${escapeHTML(clase.claseNombre || "Clase")}</strong>
+                                                <span><i class="fas fa-user" aria-hidden="true"></i> ${escapeHTML(clase.docenteNombre || "Docente sin asignar")}</span>
+                                            </div>
+                                        </article>
+                                    `;
+                                }).join("") : '<p class="schedule-day-empty">Sin clases programadas</p>'}
+                            </div>
+                        </section>
+                    `;
+                }).join("")}
+            </div>
+        `;
     }
 
     function agruparHorarios(lista) {
@@ -762,12 +824,14 @@ document.addEventListener("DOMContentLoaded", function () {
                     </div>
                 </div>
                 ${renderTabla(grupo.items)}
+                ${renderAgendaMovil(grupo.items)}
             </section>
         `;
     }
 
     function renderizar() {
         grid.innerHTML = "";
+        nextClassCard.hidden = true;
         const p = periodoSelect.value;
         const c = cursoSelect.value;
 
@@ -787,10 +851,12 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
+        const query = normalizarDia(searchInput.value).replace(/\s+/g, " ").trim();
         const filtrados = rawData.filter(function (h) {
             const okP = !p || String(h.periodo) === String(p);
             const okC = !c || String(h.curso) === String(c);
-            return okP && okC;
+            const texto = normalizarDia([h.claseNombre, h.docenteNombre].join(" ")).replace(/\s+/g, " ");
+            return okP && okC && (!query || texto.includes(query));
         });
 
         const grupos = agruparHorarios(filtrados);
@@ -802,13 +868,51 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
         noSchedules.style.display = "none";
+        renderProximaClase(filtrados);
         grupos.forEach(function (g) {
             grid.insertAdjacentHTML("beforeend", renderTarjeta(g));
         });
     }
 
-    periodoSelect.addEventListener("change", renderizar);
+    function renderProximaClase(items) {
+        const ahora = new Date();
+        const hoyMinutos = ahora.getHours() * 60 + ahora.getMinutes();
+        const indiceHoy = ahora.getDay();
+        const candidatos = items.map(function (item) {
+            const dia = normalizarDia(item.dia);
+            const indiceDia = dias.indexOf(dia) + 1;
+            const inicio = minutos(item.horaInicio);
+            if (indiceDia < 1 || inicio === null) return null;
+            let distancia = (indiceDia - indiceHoy + 7) % 7;
+            const fin = minutos(item.horaFin);
+            const enCurso = distancia === 0 && inicio <= hoyMinutos && fin > hoyMinutos;
+            if (distancia === 0 && inicio < hoyMinutos && !enCurso) distancia = 7;
+            return { item, dia, inicio, distancia, enCurso };
+        }).filter(Boolean).sort((a,b) => a.distancia - b.distancia || a.inicio - b.inicio);
+        if (!candidatos.length) return;
+        const proxima = candidatos[0];
+        nextClassSubject.textContent = proxima.enCurso ? (proxima.item.claseNombre || "Clase") + " · En curso" : (proxima.item.claseNombre || "Próxima clase");
+        nextClassTeacher.textContent = proxima.item.docenteNombre || "Docente sin asignar";
+        const hora = proxima.item.horaInicio || "";
+        const cuando = proxima.distancia === 0 ? "Hoy" : proxima.distancia === 1 ? "Mañana" : nombresDias[proxima.dia];
+        nextClassWhen.textContent = proxima.enCurso ? "Ahora" : `${cuando} · ${hora}`;
+        nextClassCard.hidden = false;
+    }
+
+    function actualizarEnlacePdf() {
+        if (!downloadPdf) return;
+        const params = new URLSearchParams();
+        if (periodoSelect.value) params.set("periodo", periodoSelect.value);
+        downloadPdf.href = pdfUrl + (params.toString() ? "?" + params.toString() : "");
+    }
+
+    periodoSelect.addEventListener("change", function () {
+        renderizar();
+        actualizarEnlacePdf();
+    });
     cursoSelect.addEventListener("change", renderizar);
+    searchInput.addEventListener("input", renderizar);
+    actualizarEnlacePdf();
     renderizar();
 
 });
