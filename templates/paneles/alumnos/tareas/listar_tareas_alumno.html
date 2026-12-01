@@ -5,12 +5,20 @@
     Mis tareas
 {% endblock %}
 
+{% block student_nav_toggle %}{% endblock %}
+
 {% block content %}
 
 <link
     rel="stylesheet"
     href="{% static 'css/tareas/listar_tareas.css' %}?v=20261123-task-mobile-fix2"
 >
+
+<style>
+    .student-tasks-page { padding-top:12px; }
+</style>
+
+{% include "paneles/partials/alumno_topbar.html" with titulo="Tareas" %}
 
 <div class="student-tasks-page">
 

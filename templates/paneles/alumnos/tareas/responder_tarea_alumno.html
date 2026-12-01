@@ -6,6 +6,7 @@
     {{ tarea.titulo }}
 {% endblock %}
 
+{% block student_nav_toggle %}{% endblock %}
 
 {% block content %}
 
@@ -14,6 +15,11 @@
     href="{% static 'css/tareas/responder_tarea_alumno.css' %}?v=20261124-answer-back-button-white"
 >
 
+<style>
+    .answer-page { padding-top:12px; }
+</style>
+
+{% include "paneles/partials/alumno_topbar.html" with titulo="Tareas" %}
 
 <div class="answer-page">
 

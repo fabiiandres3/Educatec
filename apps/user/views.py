@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.core.paginator import Paginator
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction
 from django.http import JsonResponse
@@ -53,19 +54,45 @@ def notificaciones(request):
             notification_id = request.POST.get("notificacion_id", "")
             if notification_id.isdigit():
                 avisos.filter(pk=int(notification_id), leida=False).update(leida=True)
-        return redirect("notificaciones")
+        estado = request.POST.get("estado", "todas")
+        if estado not in {"todas", "no_leidas", "leidas"}:
+            estado = "todas"
+        pagina = request.POST.get("pagina", "1")
+        if not pagina.isdigit() or int(pagina) < 1:
+            pagina = "1"
+        return redirect(f"{reverse('notificaciones')}?estado={estado}&page={pagina}")
+
+    total_notificaciones = avisos.count()
+    no_leidas_count = avisos.filter(leida=False).count()
+    leidas_count = total_notificaciones - no_leidas_count
+    estado = request.GET.get("estado", "todas")
+    if estado not in {"todas", "no_leidas", "leidas"}:
+        estado = "todas"
+
+    avisos_filtrados = avisos
+    if estado == "no_leidas":
+        avisos_filtrados = avisos_filtrados.filter(leida=False)
+    elif estado == "leidas":
+        avisos_filtrados = avisos_filtrados.filter(leida=True)
+    pagina = Paginator(avisos_filtrados, 12).get_page(request.GET.get("page"))
 
     rol = "administrador" if request.user.is_superuser else (
         request.user.rol.nombre.lower().strip() if request.user.rol else ""
     )
     bases = {
         "administrador": "admin/base_admin.html",
+        "admin": "admin/base_admin.html",
         "docente": "paneles/docentes/base.html",
         "alumno": "paneles/alumnos/base.html",
         "acudiente": "paneles/acudientes/base.html",
     }
     return render(request, "notificaciones/lista.html", {
-        "notificaciones": avisos[:100],
+        "notificaciones": pagina.object_list,
+        "pagina": pagina,
+        "estado": estado,
+        "total_notificaciones": total_notificaciones,
+        "no_leidas_count": no_leidas_count,
+        "leidas_count": leidas_count,
         "base_template": bases.get(rol, "paneles/alumnos/base.html"),
     })
 

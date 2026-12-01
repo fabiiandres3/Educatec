@@ -8,6 +8,8 @@ Mis Calificaciones
 active
 {% endblock %}
 
+{% block student_nav_toggle %}{% endblock %}
+
 {% block content %}
 
 <style>
@@ -544,6 +546,11 @@ active
 
 </style>
 
+{% include "paneles/partials/alumno_topbar.html" with titulo="Calificaciones" %}
+
+<style>
+    .calificaciones-page { padding-top:12px; }
+</style>
 
 <div class="calificaciones-page">
 

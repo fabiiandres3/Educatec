@@ -47,11 +47,7 @@
                 <span class="support-icon"><i class="fas fa-headset"></i></span>
                 <p class="support-kicker">Estamos para ayudarte</p>
                 <h1>Solicitar soporte</h1>
-<<<<<<< HEAD
-                <p>Cuéntanos qué sucede. Tu reporte quedará disponible en la bandeja de soporte del administrador.</p>
-=======
                 <p>{% if referencia_enviada %}Tu solicitud fue enviada correctamente. Guarda el número de referencia para identificarla.{% else %}Cuéntanos qué sucede. Enviaremos tu solicitud por correo a todos los administradores de Educatec para que puedan atenderla.{% endif %}</p>
->>>>>>> origin/brayanalumno
             </header>
             {% if referencia_enviada %}
             <section class="support-success" role="status" aria-live="polite">
@@ -68,14 +64,6 @@
             <form class="support-form" id="supportForm" method="post" novalidate>
                 {% csrf_token %}
                 <input type="hidden" name="next" value="{{ next_url }}">
-<<<<<<< HEAD
-                <div class="mb-3"><label class="support-label" for="id_asunto">Asunto</label><input class="support-control" id="id_asunto" name="asunto" type="text" maxlength="120" minlength="4" value="{{ asunto }}" placeholder="Ej. No puedo acceder a mis calificaciones" required><div class="support-hint">Resume el motivo de tu solicitud.</div></div>
-                <div><label class="support-label" for="id_mensaje">¿En qué podemos ayudarte?</label><textarea class="support-control" id="id_mensaje" name="mensaje" minlength="10" maxlength="5000" placeholder="Describe lo que sucede y los pasos para reproducirlo…" required>{{ mensaje }}</textarea><div class="support-hint">Incluye los detalles necesarios para que podamos ayudarte.</div></div>
-                <div class="support-meta"><i class="fas fa-circle-info"></i><span>Usaremos {{ correo_solicitante }} como correo de contacto para que el administrador pueda responderte.</span></div>
-                <div class="support-actions"><a class="support-cancel" href="{{ next_url|default:'/' }}">Cancelar</a><button class="support-button" type="submit"><i class="fas fa-paper-plane"></i> Enviar solicitud</button></div>
-            </form>
-            <footer class="support-footer">Al enviar, volverás al panel y verás una confirmación.</footer>
-=======
                 <div class="mb-3"><label class="support-label" for="id_asunto">Asunto</label><input class="support-control" id="id_asunto" name="asunto" type="text" maxlength="120" minlength="4" value="{{ asunto }}" placeholder="Ej. No puedo acceder a mis calificaciones" aria-invalid="{% if errores.asunto %}true{% else %}false{% endif %}" aria-describedby="asuntoHint asuntoError" required><div class="support-hint" id="asuntoHint">Resume el motivo de tu solicitud (4 a 120 caracteres).</div><p class="support-field-error" id="asuntoError" role="alert" {% if not errores.asunto %}hidden{% endif %}>{{ errores.asunto }}</p></div>
                 <div><label class="support-label" for="id_mensaje">¿En qué podemos ayudarte?</label><textarea class="support-control" id="id_mensaje" name="mensaje" minlength="10" maxlength="5000" placeholder="Describe lo que sucede y los pasos para reproducirlo…" aria-invalid="{% if errores.mensaje %}true{% else %}false{% endif %}" aria-describedby="mensajeHint mensajeError" required>{{ mensaje }}</textarea><div class="support-hint" id="mensajeHint">Incluye detalles útiles (entre 10 y 5000 caracteres).</div><p class="support-field-error" id="mensajeError" role="alert" {% if not errores.mensaje %}hidden{% endif %}>{{ errores.mensaje }}</p></div>
                 <div class="support-meta{% if errores.correo %} has-error{% endif %}" id="supportEmail" tabindex="-1" data-email-valid="{% if correo_es_valido %}true{% else %}false{% endif %}" {% if errores.correo %}role="alert"{% endif %}><i class="fas {% if errores.correo %}fa-circle-exclamation{% else %}fa-circle-info{% endif %}" aria-hidden="true"></i><span><strong>Correo de contacto:</strong> {{ correo_solicitante|default:"No registrado" }}. Enviaremos una copia allí. Verifica que puedas recibir mensajes.<span class="support-field-error" id="correoError" {% if not errores.correo %}hidden{% endif %}>{% if errores.correo %}{{ errores.correo }}{% endif %}</span></span></div>
@@ -83,7 +71,6 @@
             </form>
             <footer class="support-footer">Solicitud enviada de forma segura a los correos de los administradores.</footer>
             {% endif %}
->>>>>>> origin/brayanalumno
         </section>
     </main>
 {% if not referencia_enviada %}

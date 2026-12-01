@@ -632,11 +632,13 @@ body.sidebar-collapsed .nav-toggle-button { left: 94px !important; }
 
     <main class="content main-content">
 
+        {% block student_nav_toggle %}
         <div class="student-nav-toolbar">
             <button type="button" class="nav-toggle-button" data-storage-key="educatec-student-sidebar-collapsed" aria-label="Contraer menú de navegación" aria-controls="panel-navigation" aria-expanded="true" title="Contraer o expandir menú">
                 <i class="fa-solid fa-bars-staggered" aria-hidden="true"></i>
             </button>
         </div>
+        {% endblock %}
 
         {% block content %}
         {% endblock %}

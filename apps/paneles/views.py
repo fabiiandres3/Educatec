@@ -1544,20 +1544,12 @@ def dashboard_alumnos(request):
             "eventos": eventos,
             "alumno": alumno,
             "porcentaje_asistencia": porcentaje_asistencia,
-<<<<<<< HEAD
-            "promedio_general": float(promedio_general) if promedio_general is not None else None,
-            "tareas_pendientes": resumen_tareas["pendientes"],
-            "total_tareas": resumen_tareas["total"],
-            "calificaciones": calificaciones,
-            "total_logros": 0,
-=======
             "promedio_general": promedio_general,
             "calificaciones": calificaciones,
             "tareas_pendientes": tareas_pendientes,
             "tareas_pendientes_lista": tareas_pendientes_lista[:5],
             "tareas_entregadas": tareas_entregadas,
             "total_logros": total_logros,
->>>>>>> origin/brayanalumno
             "presentes": presentes,
             "tardanzas": tardanzas,
             "ausentes": ausentes,
@@ -1633,27 +1625,6 @@ def calificaciones_alumnos(request):
             "-id"
         )
     )
-<<<<<<< HEAD
-    calificaciones = list(calificaciones)
-    calificaciones_actividades = CalificacionActividad.objects.filter(
-        alumno_id=alumno.usuario_id,
-        nota__isnull=False,
-    ).select_related("actividad__docente__usuario").order_by(
-        "-actividad__fecha", "-id"
-    )
-    for calificacion_actividad in calificaciones_actividades:
-        actividad = calificacion_actividad.actividad
-        calificaciones.append(SimpleNamespace(
-            tarea=SimpleNamespace(
-                titulo=actividad.nombre,
-                descripcion=actividad.descripcion,
-                docente=actividad.docente,
-                fecha_entrega=actividad.fecha,
-            ),
-            nota=calificacion_actividad.nota,
-            tipo=actividad.tipo or "Actividad",
-        ))
-=======
 
     periodo_map = {}
     fecha_reciente = timezone.now() - timedelta(days=7)
@@ -1689,7 +1660,6 @@ def calificaciones_alumnos(request):
             reverse=True,
         )
     ]
->>>>>>> origin/brayanalumno
     
 
     # --------------------------------------------------------
@@ -1733,15 +1703,9 @@ def calificaciones_alumnos(request):
     # --------------------------------------------------------
 
     notas = [
-<<<<<<< HEAD
-        float(calificacion.nota)
-        for calificacion in calificaciones
-        if calificacion.nota is not None
-=======
         float(fila["nota"])
         for fila in filas
         if fila["nota"] is not None and not fila["pendiente_revision"]
->>>>>>> origin/brayanalumno
     ]
 
     promedio = obtener_promedio_general_alumno(alumno)
@@ -1779,24 +1743,12 @@ def calificaciones_alumnos(request):
         if calificacion.nota is not None and not calificacion.pendiente_revision
     )
 
-<<<<<<< HEAD
-    resumen_tareas = obtener_resumen_tareas_por_alumno([alumno]).get(
-        alumno.id,
-        {"total": 0, "entregadas": 0, "pendientes": 0},
-    )
-    total_tareas = resumen_tareas["total"]
-
-    tareas_calificadas = total_calificaciones
-
-    tareas_pendientes = resumen_tareas["pendientes"]
-=======
     total_tareas = len(calificaciones)
 
     tareas_calificadas = total_calificaciones
     tareas_pendientes = sum(
         1 for calificacion in calificaciones if calificacion.pendiente_revision
     )
->>>>>>> origin/brayanalumno
 
     # --------------------------------------------------------
     # CONTEXTO

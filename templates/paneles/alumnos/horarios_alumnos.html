@@ -8,6 +8,8 @@
     active
 {% endblock %}
 
+{% block student_nav_toggle %}{% endblock %}
+
 {% block extra_css %}
 <style>
     .horarios-wrapper {
@@ -348,7 +350,7 @@
     }
 
     /* Acabado visual alineado con las tarjetas del panel administrador. */
-    .horarios-wrapper { max-width:1480px; margin:0 auto; padding:22px 14px 42px; color:#202c43; }
+    .horarios-wrapper { max-width:1480px; margin:0 auto; padding:12px 14px 42px; color:#202c43; }
     .horarios-header { position:relative; overflow:hidden; justify-content:flex-start; padding:25px 29px; border:1px solid #e3e9f4; border-radius:23px; background:radial-gradient(circle at 92% 8%,rgba(129,164,255,.18),transparent 30%),linear-gradient(120deg,#fff 0%,#f5f8ff 100%); box-shadow:0 14px 40px rgba(31,50,89,.06); }
     .horarios-title-icon { width:50px; height:50px; border-radius:15px; background:linear-gradient(145deg,#526fe0,#82afef); color:#fff; box-shadow:0 8px 20px rgba(82,111,224,.2); }
     .horarios-title { color:#18243b; font-size:clamp(25px,3vw,33px); font-weight:800; letter-spacing:-.04em; }
@@ -382,7 +384,7 @@
     .no-schedules strong { color:#29354c; }
 
     @media(max-width:700px) {
-        .horarios-wrapper { padding:16px 10px 105px; }
+        .horarios-wrapper { padding:12px 10px 105px; }
         .horarios-header { padding:21px 18px; border-radius:20px; }
         .filters-bar { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; padding:14px; border-radius:16px; }
         .filter-group { width:100%; min-width:0; }
@@ -495,6 +497,8 @@
 {% endblock %}
 
 {% block content %}
+
+{% include "paneles/partials/alumno_topbar.html" with titulo="Horarios" %}
 
 <div class="horarios-wrapper">
 

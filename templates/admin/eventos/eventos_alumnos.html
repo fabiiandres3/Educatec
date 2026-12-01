@@ -8,6 +8,8 @@ Eventos
 active
 {% endblock %}
 
+{% block student_nav_toggle %}{% endblock %}
+
 {% block extra_css %}
 
 <style>
@@ -871,6 +873,12 @@ html[data-theme="dark"] .sin-eventos p { color:#adbbd2; }
 {% endblock %}
 
 {% block content %}
+
+{% include "paneles/partials/alumno_topbar.html" with titulo="Eventos" %}
+
+<style>
+    .eventos-page { padding-top:12px; }
+</style>
 
 <div class="eventos-page">
 

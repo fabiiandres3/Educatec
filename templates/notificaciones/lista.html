@@ -1,25 +1,216 @@
 {% extends base_template %}
 {% block title %}Notificaciones{% endblock %}
+{% block page_title %}Notificaciones{% endblock %}
+{% block student_nav_toggle %}{% endblock %}
 {% block content %}
-<main class="container py-4" style="max-width: 980px">
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-        <div><h1 class="h3 mb-1">Notificaciones</h1><p class="text-secondary mb-0">Avisos importantes de tu comunidad educativa.</p></div>
-        <form method="post">{% csrf_token %}<input type="hidden" name="accion" value="todas"><button class="btn btn-outline-primary" type="submit">Marcar todas como leídas</button></form>
-    </div>
-    <div class="d-grid gap-3">
-        {% for aviso in notificaciones %}
-        <article class="card border-0 shadow-sm {% if not aviso.leida %}border-start border-4 border-primary{% endif %}">
-            <div class="card-body d-flex flex-wrap align-items-start justify-content-between gap-3">
-                <div><div class="d-flex align-items-center gap-2"><h2 class="h5 mb-0">{{ aviso.titulo }}</h2>{% if not aviso.leida %}<span class="badge text-bg-primary">Nueva</span>{% endif %}</div>
-                    <p class="my-2">{{ aviso.mensaje }}</p><small class="text-secondary">{{ aviso.creada_en|date:"d/m/Y H:i" }}</small>
-                </div>
-                <div class="d-flex gap-2">
-                    {% if aviso.url %}<a class="btn btn-sm btn-primary" href="{{ aviso.url }}">Ver</a>{% endif %}
-                    {% if not aviso.leida %}<form method="post">{% csrf_token %}<input type="hidden" name="notificacion_id" value="{{ aviso.pk }}"><button class="btn btn-sm btn-outline-secondary" type="submit">Marcar leída</button></form>{% endif %}
-                </div>
+{% if base_template == "paneles/alumnos/base.html" %}
+    {% include "paneles/partials/alumno_topbar.html" with titulo="Notificaciones" %}
+{% endif %}
+<style>
+    .notification-center { --nc-ink:#17243a; --nc-muted:#718096; --nc-line:#e7ecf4; --nc-surface:#fff; --nc-soft:#f6f8fc; width:min(100%,1040px); margin:0 auto; padding:12px 24px 42px; color:var(--nc-ink); }
+    .notification-center, .notification-center * { box-sizing:border-box; }
+    .notification-hero { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:22px; padding:25px 28px; border:1px solid #e3e9fa; border-radius:22px; background:radial-gradient(circle at 90% 0,rgba(115,139,234,.16),transparent 38%),linear-gradient(120deg,#fff,#f3f6ff); }
+    .notification-hero-main { display:flex; align-items:center; gap:17px; min-width:0; }
+    .notification-hero-icon { display:grid; flex:0 0 54px; place-items:center; width:54px; height:54px; border-radius:17px; background:#e9edff; color:#526bd0; font-size:21px; }
+    .notification-eyebrow { margin:0 0 5px; color:#5b70cb; font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .notification-hero h1 { margin:0; color:#18263e; font-size:clamp(23px,3vw,30px); font-weight:850; letter-spacing:-.04em; }
+    .notification-hero p { margin:5px 0 0; color:#6f7d93; font-size:13px; line-height:1.5; }
+    .notification-unread-pill { display:inline-flex; align-items:center; gap:8px; flex:0 0 auto; padding:9px 13px; border:1px solid #dfe6ff; border-radius:999px; background:#fff; color:#4c62c4; font-size:12px; font-weight:750; }
+    .notification-unread-pill i { font-size:8px; }
+    .notification-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin-bottom:22px; }
+    .notification-stat { display:flex; align-items:center; gap:13px; min-width:0; padding:16px 18px; border:1px solid var(--nc-line); border-radius:16px; background:var(--nc-surface); box-shadow:0 5px 16px rgba(27,45,79,.035); }
+    .notification-stat-icon { display:grid; flex:0 0 39px; place-items:center; width:39px; height:39px; border-radius:13px; background:#eef1ff; color:#586fd1; }
+    .notification-stat-icon.is-new { background:#fff4e5; color:#c27a1b; }
+    .notification-stat-icon.is-read { background:#eaf7f0; color:#33865f; }
+    .notification-stat-copy { display:grid; gap:2px; min-width:0; }
+    .notification-stat-copy strong { color:var(--nc-ink); font-size:20px; line-height:1.1; }
+    .notification-stat-copy span { color:var(--nc-muted); font-size:11px; }
+    .notification-toolbar { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:13px; }
+    .notification-filters { display:flex; flex-wrap:wrap; gap:7px; }
+    .notification-filter { display:inline-flex; align-items:center; gap:7px; min-height:37px; padding:0 12px; border:1px solid var(--nc-line); border-radius:11px; background:var(--nc-surface); color:#64728a; font-size:11px; font-weight:700; text-decoration:none; transition:background .16s,border-color .16s,color .16s; }
+    .notification-filter:hover { border-color:#c8d2f3; background:#f7f8ff; color:#435bc5; }
+    .notification-filter.is-active { border-color:#526bd0; background:#526bd0; color:#fff; box-shadow:0 5px 12px rgba(82,107,208,.18); }
+    .notification-filter-count { font-size:10px; opacity:.78; }
+    .notification-mark-all { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:38px; padding:0 13px; border:1px solid #d9e0f3; border-radius:11px; background:var(--nc-surface); color:#5266bd; font-size:11px; font-weight:750; }
+    .notification-mark-all:hover { border-color:#b9c6f4; background:#f5f7ff; color:#3e54b0; }
+    .notification-list { display:grid; gap:10px; }
+    .notification-item { position:relative; display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:start; gap:14px; padding:17px 18px; border:1px solid var(--nc-line); border-radius:16px; background:var(--nc-surface); box-shadow:0 5px 18px rgba(27,45,79,.035); transition:transform .16s,border-color .16s,box-shadow .16s; }
+    .notification-item:hover { transform:translateY(-1px); border-color:#d5ddf0; box-shadow:0 9px 24px rgba(27,45,79,.07); }
+    .notification-item.is-unread { border-color:#dce4ff; background:linear-gradient(105deg,#f8f9ff 0,#fff 44%); }
+    .notification-item.is-unread:before { position:absolute; inset:15px auto 15px 0; width:3px; border-radius:0 4px 4px 0; background:#5c73dc; content:""; }
+    .notification-item-icon { display:grid; place-items:center; width:42px; height:42px; border-radius:14px; background:#eef1ff; color:#5a70d0; font-size:15px; }
+    .notification-item-icon.is-event { background:#f2ecff; color:#8160c8; }
+    .notification-item-icon.is-task { background:#fff4e5; color:#bd791e; }
+    .notification-item-icon.is-grade { background:#eaf7f0; color:#31865e; }
+    .notification-item-content { min-width:0; }
+    .notification-item-heading { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .notification-item h2 { margin:0; color:var(--nc-ink); font-size:14px; font-weight:800; line-height:1.4; overflow-wrap:anywhere; }
+    .notification-new-tag { padding:3px 7px; border-radius:999px; background:#e9edff; color:#4d64c7; font-size:9px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
+    .notification-item-message { margin:6px 0 10px; color:#65738a; font-size:12px; line-height:1.6; overflow-wrap:anywhere; white-space:pre-line; }
+    .notification-item-date { display:inline-flex; align-items:center; gap:6px; color:#919bad; font-size:10px; }
+    .notification-item-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:7px; }
+    .notification-action { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:34px; padding:0 11px; border:1px solid #e0e6f0; border-radius:10px; background:var(--nc-surface); color:#607089; font-size:10px; font-weight:750; text-decoration:none; white-space:nowrap; }
+    .notification-action:hover { border-color:#c7d2f3; background:#f7f8ff; color:#465ec5; }
+    .notification-action.is-primary { border-color:#536dd3; background:#536dd3; color:white; }
+    .notification-action.is-primary:hover { border-color:#435bc1; background:#435bc1; color:white; }
+    .notification-empty { display:grid; justify-items:center; padding:48px 20px; border:1px dashed #dce3ef; border-radius:17px; background:var(--nc-soft); text-align:center; }
+    .notification-empty-icon { display:grid; place-items:center; width:54px; height:54px; margin-bottom:13px; border-radius:18px; background:#eaf0fb; color:#8191ad; font-size:21px; }
+    .notification-empty h2 { margin:0; color:var(--nc-ink); font-size:15px; font-weight:800; }
+    .notification-empty p { max-width:330px; margin:6px 0 0; color:var(--nc-muted); font-size:12px; line-height:1.55; }
+    .notification-pagination { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:17px; color:var(--nc-muted); font-size:11px; }
+    .notification-pagination a { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:0 12px; border:1px solid var(--nc-line); border-radius:10px; background:var(--nc-surface); color:#5368c3; font-weight:700; text-decoration:none; }
+    .notification-pagination a:hover { border-color:#c7d2f3; background:#f7f8ff; }
+    html[data-theme="dark"] .notification-center { --nc-ink:#e5edf9; --nc-muted:#a6b5cc; --nc-line:rgba(167,190,238,.15); --nc-surface:#111d30; --nc-soft:#0d192b; color:var(--nc-ink); }
+    html[data-theme="dark"] .notification-hero { border-color:rgba(167,190,238,.15); background:radial-gradient(circle at 90% 0,rgba(115,139,234,.16),transparent 38%),linear-gradient(120deg,#172743,#142239); }
+    html[data-theme="dark"] .notification-hero-icon { background:#26385e; color:#c5d0ff; }
+    html[data-theme="dark"] .notification-eyebrow { color:#b5c2ff; }
+    html[data-theme="dark"] .notification-hero h1 { color:#edf3ff; }
+    html[data-theme="dark"] .notification-hero p,html[data-theme="dark"] .notification-item-message { color:#adbbd2; }
+    html[data-theme="dark"] .notification-unread-pill { border-color:#394b75; background:#172641; color:#c3ceff; }
+    html[data-theme="dark"] .notification-stat,html[data-theme="dark"] .notification-item { box-shadow:0 7px 20px rgba(0,0,0,.12); }
+    html[data-theme="dark"] .notification-stat-icon { background:#26385e; color:#c5d0ff; }
+    html[data-theme="dark"] .notification-stat-icon.is-new { background:#3a3022; color:#f2c37c; }
+    html[data-theme="dark"] .notification-stat-icon.is-read { background:#1b3a32; color:#8ce0bb; }
+    html[data-theme="dark"] .notification-filter:hover,html[data-theme="dark"] .notification-action:hover,html[data-theme="dark"] .notification-pagination a:hover,html[data-theme="dark"] .notification-mark-all:hover { border-color:#5369a2; background:#1b2b47; color:#d5ddff; }
+    html[data-theme="dark"] .notification-filter.is-active,html[data-theme="dark"] .notification-action.is-primary { border-color:#6078df; background:#526bd0; color:#fff; }
+    html[data-theme="dark"] .notification-mark-all { border-color:#40516c; color:#c4d0e3; }
+    html[data-theme="dark"] .notification-item.is-unread { border-color:#394b75; background:linear-gradient(105deg,#172440,#111d30 48%); }
+    html[data-theme="dark"] .notification-item-icon { background:#26385e; color:#c5d0ff; }
+    html[data-theme="dark"] .notification-item-icon.is-event { background:#302747; color:#c8b3ff; }
+    html[data-theme="dark"] .notification-item-icon.is-task { background:#3a3022; color:#f2c37c; }
+    html[data-theme="dark"] .notification-item-icon.is-grade { background:#1b3a32; color:#8ce0bb; }
+    html[data-theme="dark"] .notification-new-tag { background:#28375f; color:#c5d0ff; }
+    html[data-theme="dark"] .notification-item-date { color:#899bb6; }
+    html[data-theme="dark"] .notification-empty-icon { background:#1a2a44; color:#9fb0ca; }
+    @media(max-width:700px) {
+        .notification-center { padding:16px 14px 30px; }
+        .notification-hero { align-items:flex-start; padding:20px; }
+        .notification-hero-main { gap:12px; }
+        .notification-hero-icon { flex-basis:46px; width:46px; height:46px; border-radius:15px; }
+        .notification-unread-pill { padding:8px 10px; font-size:10px; }
+        .notification-stats { gap:9px; }
+        .notification-stat { align-items:flex-start; flex-direction:column; gap:9px; padding:13px; }
+        .notification-stat-icon { flex-basis:34px; width:34px; height:34px; border-radius:11px; }
+        .notification-toolbar { align-items:flex-start; flex-direction:column; }
+        .notification-mark-all { align-self:stretch; }
+        .notification-item { grid-template-columns:36px minmax(0,1fr); gap:11px; padding:15px; }
+        .notification-item-icon { width:36px; height:36px; border-radius:12px; }
+        .notification-item-actions { grid-column:2; justify-content:flex-start; }
+    }
+    @media(max-width:430px) {
+        .notification-hero { flex-direction:column; gap:14px; }
+        .notification-unread-pill { align-self:flex-start; }
+        .notification-stats { gap:7px; }
+        .notification-stat { padding:11px 9px; }
+        .notification-stat-copy strong { font-size:18px; }
+        .notification-stat-copy span { font-size:10px; }
+        .notification-filters { width:100%; }
+        .notification-filter { flex:1 1 auto; justify-content:center; padding:0 8px; }
+        .notification-item-actions { flex-direction:column; align-items:stretch; }
+        .notification-action { width:100%; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+        .notification-filter,.notification-item,.notification-action { transition:none; }
+    }
+</style>
+
+<main class="notification-center">
+    <header class="notification-hero">
+        <div class="notification-hero-main">
+            <span class="notification-hero-icon" aria-hidden="true"><i class="fa-solid fa-bell"></i></span>
+            <div>
+                <p class="notification-eyebrow">Centro de avisos</p>
+                <h1>Notificaciones</h1>
+                <p>Mantente al día con las novedades de tu comunidad educativa.</p>
             </div>
+        </div>
+        <span class="notification-unread-pill"><i class="fa-solid fa-circle" aria-hidden="true"></i>{{ no_leidas_count }} {% if no_leidas_count == 1 %}pendiente{% else %}pendientes{% endif %}</span>
+    </header>
+
+    <section class="notification-stats" aria-label="Resumen de notificaciones">
+        <article class="notification-stat">
+            <span class="notification-stat-icon"><i class="fa-solid fa-inbox" aria-hidden="true"></i></span>
+            <span class="notification-stat-copy"><strong>{{ total_notificaciones }}</strong><span>En total</span></span>
         </article>
-        {% empty %}<div class="card border-0 shadow-sm"><div class="card-body text-center py-5"><i class="fa-regular fa-bell-slash fs-2 text-secondary"></i><p class="mt-3 mb-0">No tienes notificaciones por ahora.</p></div></div>{% endfor %}
-    </div>
+        <article class="notification-stat">
+            <span class="notification-stat-icon is-new"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span>
+            <span class="notification-stat-copy"><strong>{{ no_leidas_count }}</strong><span>Sin leer</span></span>
+        </article>
+        <article class="notification-stat">
+            <span class="notification-stat-icon is-read"><i class="fa-solid fa-envelope-open" aria-hidden="true"></i></span>
+            <span class="notification-stat-copy"><strong>{{ leidas_count }}</strong><span>Leídas</span></span>
+        </article>
+    </section>
+
+    <section aria-label="Bandeja de notificaciones">
+        <div class="notification-toolbar">
+            <nav class="notification-filters" aria-label="Filtrar notificaciones">
+                <a class="notification-filter {% if estado == 'todas' %}is-active{% endif %}" href="?estado=todas" {% if estado == 'todas' %}aria-current="page"{% endif %}>Todas <span class="notification-filter-count">{{ total_notificaciones }}</span></a>
+                <a class="notification-filter {% if estado == 'no_leidas' %}is-active{% endif %}" href="?estado=no_leidas" {% if estado == 'no_leidas' %}aria-current="page"{% endif %}>Sin leer <span class="notification-filter-count">{{ no_leidas_count }}</span></a>
+                <a class="notification-filter {% if estado == 'leidas' %}is-active{% endif %}" href="?estado=leidas" {% if estado == 'leidas' %}aria-current="page"{% endif %}>Leídas <span class="notification-filter-count">{{ leidas_count }}</span></a>
+            </nav>
+            {% if no_leidas_count %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="todas">
+                <input type="hidden" name="estado" value="{{ estado }}">
+                <input type="hidden" name="pagina" value="{{ pagina.number }}">
+                <button class="notification-mark-all" type="submit"><i class="fa-solid fa-check-double" aria-hidden="true"></i> Marcar todas como leídas</button>
+            </form>
+            {% endif %}
+        </div>
+
+        <div class="notification-list">
+            {% for aviso in notificaciones %}
+            <article class="notification-item {% if not aviso.leida %}is-unread{% endif %}">
+                <span class="notification-item-icon {% if aviso.tipo == 'evento' %}is-event{% elif aviso.tipo == 'tarea' %}is-task{% elif aviso.tipo == 'calificacion' %}is-grade{% endif %}" aria-hidden="true">
+                    {% if aviso.tipo == "evento" %}<i class="fa-solid fa-calendar-day"></i>
+                    {% elif aviso.tipo == "tarea" %}<i class="fa-solid fa-list-check"></i>
+                    {% elif aviso.tipo == "calificacion" %}<i class="fa-solid fa-star"></i>
+                    {% else %}<i class="fa-solid fa-bell"></i>{% endif %}
+                </span>
+                <div class="notification-item-content">
+                    <div class="notification-item-heading">
+                        <h2>{{ aviso.titulo }}</h2>
+                        {% if not aviso.leida %}<span class="notification-new-tag">Nueva</span>{% endif %}
+                    </div>
+                    <p class="notification-item-message">{{ aviso.mensaje }}</p>
+                    <time class="notification-item-date" datetime="{{ aviso.creada_en|date:'c' }}"><i class="fa-regular fa-clock" aria-hidden="true"></i>{{ aviso.creada_en|date:"d/m/Y · H:i" }}</time>
+                </div>
+                <div class="notification-item-actions">
+                    {% if aviso.url %}<a class="notification-action is-primary" href="{{ aviso.url }}"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Ver detalle</a>{% endif %}
+                    {% if not aviso.leida %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="notificacion_id" value="{{ aviso.pk }}">
+                        <input type="hidden" name="estado" value="{{ estado }}">
+                        <input type="hidden" name="pagina" value="{{ pagina.number }}">
+                        <button class="notification-action" type="submit"><i class="fa-solid fa-check" aria-hidden="true"></i> Marcar leída</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </article>
+            {% empty %}
+            <div class="notification-empty" role="status">
+                <span class="notification-empty-icon" aria-hidden="true"><i class="fa-regular fa-bell-slash"></i></span>
+                {% if estado == "no_leidas" and total_notificaciones %}
+                    <h2>Todo al día</h2><p>No tienes notificaciones pendientes. Aquí aparecerán cuando llegue un nuevo aviso.</p>
+                {% elif estado == "leidas" and total_notificaciones %}
+                    <h2>Aún no hay notificaciones leídas</h2><p>Cuando marques un aviso como leído, podrás encontrarlo aquí.</p>
+                {% else %}
+                    <h2>No tienes notificaciones</h2><p>Cuando haya novedades de tu comunidad educativa, aparecerán aquí.</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if pagina.paginator.num_pages > 1 %}
+        <nav class="notification-pagination" aria-label="Paginación de notificaciones">
+            {% if pagina.has_previous %}<a href="?estado={{ estado }}&page={{ pagina.previous_page_number }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Anterior</a>{% else %}<span></span>{% endif %}
+            <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+            {% if pagina.has_next %}<a href="?estado={{ estado }}&page={{ pagina.next_page_number }}">Siguiente <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>{% else %}<span></span>{% endif %}
+        </nav>
+        {% endif %}
+    </section>
 </main>
 {% endblock %}

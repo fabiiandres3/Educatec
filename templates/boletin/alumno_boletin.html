@@ -1,7 +1,9 @@
 {% extends 'paneles/alumnos/base.html' %}
 {% block title %}Mis boletines{% endblock %}
 {% block active_boletines %}active{% endblock %}
+{% block student_nav_toggle %}{% endblock %}
 {% block content %}
+{% include "paneles/partials/alumno_topbar.html" with titulo="Boletines" %}
 <div class="student-bulletins-page">
     <header class="bulletins-hero">
         <div class="bulletins-hero-icon" aria-hidden="true"><i class="fa-solid fa-file-lines"></i></div>
@@ -101,7 +103,7 @@
     {% endif %}
 </div>
 <style>
-    .student-bulletins-page { --bulletin-ink:#202c43; --bulletin-muted:#78849a; --bulletin-line:#e8edf5; width:100%; max-width:1480px; margin:0 auto; padding:22px 14px 48px; color:var(--bulletin-ink); }
+    .student-bulletins-page { --bulletin-ink:#202c43; --bulletin-muted:#78849a; --bulletin-line:#e8edf5; width:100%; max-width:1480px; margin:0 auto; padding:12px 14px 48px; color:var(--bulletin-ink); }
     .student-bulletins-page, .student-bulletins-page * { box-sizing:border-box; }
     .bulletins-hero { position:relative; overflow:hidden; display:flex; align-items:center; gap:17px; margin-bottom:19px; padding:25px 29px; border:1px solid #e3e9f4; border-radius:23px; background:radial-gradient(circle at 92% 8%,rgba(129,164,255,.18),transparent 30%),linear-gradient(120deg,#fff 0%,#f5f8ff 100%); box-shadow:0 14px 40px rgba(31,50,89,.06); }
     .bulletins-hero-icon { display:grid; flex:0 0 52px; place-items:center; width:52px; height:52px; border-radius:16px; background:#eef1ff; color:#526fe0; font-size:20px; }
@@ -182,7 +184,7 @@
     .bulletins-selected-stats strong { font-size:13px; }
     @media(max-width:800px) { .bulletins-filter-card { grid-template-columns:1fr; gap:17px; } .student-bulletins-page .report-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } .student-bulletins-page .report-scale { grid-column:1/-1; } .bulletins-selected-summary { align-items:stretch; flex-direction:column; } .bulletins-selected-stats > div:first-child { border-left:0; } }
     @media(max-width:600px) {
-        .student-bulletins-page { padding:16px 10px 105px; }
+        .student-bulletins-page { padding:12px 10px 105px; }
         .bulletins-hero { align-items:flex-start; padding:20px 17px; border-radius:20px; }
         .bulletins-hero-icon { flex-basis:42px; width:42px; height:42px; border-radius:13px; font-size:17px; }
         .bulletins-hero p { font-size:12px; }

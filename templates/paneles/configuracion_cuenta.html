@@ -2,6 +2,7 @@
 {% block title %}Configuración · Educatec{% endblock %}
 {% block page_title %}Configuración{% endblock %}
 {% block active_configuracion %}active{% endblock %}
+{% block student_nav_toggle %}{% endblock %}
 {% block extra_css %}
 <style>
   .account-page{--ac-bg:#f4f7fc;--ac-card:#fff;--ac-text:#17243a;--ac-muted:#6f7d92;--ac-line:#e3e9f2;--ac-primary:#2864dc;color:var(--ac-text);max-width:1220px;margin:0 auto;padding:10px 0 38px}
@@ -16,6 +17,9 @@
 </style>
 {% endblock %}
 {% block content %}
+{% if base_template == "paneles/alumnos/base.html" %}
+  {% include "paneles/partials/alumno_topbar.html" with titulo="Configuración" %}
+{% endif %}
 <main class="account-page">
   {% if messages %}<div class="account-messages">{% for message in messages %}<div class="account-message {% if message.tags == 'error' %}error{% endif %}">{{ message }}</div>{% endfor %}</div>{% endif %}
   <header class="account-hero">
