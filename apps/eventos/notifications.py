@@ -30,7 +30,7 @@ def notificar_evento(request, evento):
         .distinct()
     )
 
-    url = request.build_absolute_uri(reverse("detalle_evento", args=[evento.pk]))
+    url = request.build_absolute_uri(reverse("detalle_evento_notificacion", args=[evento.pk]))
     momento = evento.fecha.strftime("%d/%m/%Y")
     mensaje = f"{evento.titulo} · {momento}. {evento.descripcion[:220]}"
     Notificacion.objects.bulk_create([

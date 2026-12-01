@@ -33,6 +33,7 @@ from apps.user.tokens import email_verification_token
 
 from apps.eventos.models import Evento
 from apps.alumnos.models import Alumnos
+from apps.tareas.models import Tareas
 
 
 @ensure_csrf_cookie
@@ -75,7 +76,22 @@ def notificaciones(request):
     elif estado == "leidas":
         avisos_filtrados = avisos_filtrados.filter(leida=True)
     pagina = Paginator(avisos_filtrados, 12).get_page(request.GET.get("page"))
-
+    alumno_perfil = Alumnos.objects.filter(usuario=request.user).only("curso_id").first()
+    for aviso in pagina.object_list:
+        if not aviso.url:
+            continue
+        ultimo_segmento = aviso.url.split("?", 1)[0].rstrip("/").rsplit("/", 1)[-1]
+        if aviso.tipo == "evento" and ultimo_segmento.isdigit():
+            aviso.url = reverse("detalle_evento_notificacion", args=[int(ultimo_segmento)])
+        elif aviso.tipo == "tarea":
+            tarea_id = int(ultimo_segmento) if ultimo_segmento.isdigit() else None
+            if tarea_id is None and ultimo_segmento == "listar_tareas_alumno" and alumno_perfil and alumno_perfil.curso_id:
+                tareas_curso = Tareas.objects.filter(curso_id=alumno_perfil.curso_id).only("id", "titulo").order_by("-fecha_creacion", "-pk")
+                tarea = next((item for item in sorted(tareas_curso, key=lambda item: len(item.titulo), reverse=True) if aviso.mensaje.startswith(item.titulo)), None)
+                if tarea:
+                    tarea_id = tarea.pk
+            if tarea_id:
+                aviso.url = reverse("responder_tarea_alumno", kwargs={"tarea_id": tarea_id})
     rol = "administrador" if request.user.is_superuser else (
         request.user.rol.nombre.lower().strip() if request.user.rol else ""
     )

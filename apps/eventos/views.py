@@ -359,10 +359,17 @@ def detalle_evento(
     volver_url = reverse(nombre_ruta_volver) if nombre_ruta_volver else f"{reverse('index')}#eventos"
     return render(
         request,
-        "eventos/detalle_evento.html",
+        "eventos/detalle_evento_notificacion.html" if request.resolver_match and request.resolver_match.url_name == "detalle_evento_notificacion" else "eventos/detalle_evento.html",
         {
             "evento": evento,
             "volver_url": volver_url,
+            "base_template": {
+                "alumno": "paneles/alumnos/base.html",
+                "docente": "paneles/docentes/base.html",
+                "acudiente": "paneles/acudientes/base.html",
+                "administrador": "admin/base_admin.html",
+                "admin": "admin/base_admin.html",
+            }.get(rol_usuario, "base.html"),
         }
     )
 

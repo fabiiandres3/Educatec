@@ -1,0 +1,64 @@
+{% extends base_template %}
+{% load static %}
+
+{% block title %}{{ evento.titulo }} · Educatec{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+.event-notification-detail-page{color:#0f172a;font-family:"Figtree",system-ui,sans-serif}
+.event-notification-detail-page{min-height:calc(100vh - 110px);padding:clamp(24px,6vw,72px) 18px;background:radial-gradient(ellipse at top left,rgba(14,165,233,.12),transparent 40%),#f1f5f9}
+.event-notification-detail-shell{width:min(100%,900px);margin:0 auto}
+.event-notification-detail-back{display:inline-flex;align-items:center;gap:10px;margin:0 0 22px;padding:11px 16px;border:1px solid #dbe4f0;border-radius:999px;background:#fff;color:#1e40af;font-weight:700;text-decoration:none;box-shadow:0 5px 18px rgba(15,23,42,.06)}
+.event-notification-detail-back:hover{background:#eff6ff;color:#1d4ed8}
+.event-notification-detail-card{overflow:hidden;border:1px solid #e2e8f0;border-radius:26px;background:#fff;box-shadow:0 24px 70px rgba(15,23,42,.1)}
+.event-notification-detail-image{display:block;width:100%;height:clamp(220px,40vw,430px);object-fit:cover;background:#dbeafe}
+.event-notification-detail-image--empty{display:grid;height:clamp(220px,40vw,430px);place-items:center;background:linear-gradient(135deg,#1e40af,#0ea5e9);color:#fff;font-size:58px}
+.event-notification-detail-content{padding:clamp(24px,5vw,48px)}
+.event-notification-detail-category{display:inline-flex;border-radius:999px;padding:7px 13px;background:#dbeafe;color:#1e40af;font-size:12px;font-weight:700}
+.event-notification-detail-content h1{margin:17px 0;font-family:"Outfit",system-ui,sans-serif;font-size:clamp(30px,5vw,48px);font-weight:800;line-height:1.08}
+.event-notification-detail-meta{display:flex;flex-wrap:wrap;gap:12px 22px;color:#475569;font-size:14px}
+.event-notification-detail-meta span{display:inline-flex;align-items:center;gap:8px}
+.event-notification-detail-meta i{color:#0284c7}
+.event-notification-detail-description{margin-top:24px;color:#334155;font-size:16px;line-height:1.8}
+.event-notification-detail-video{display:inline-flex;align-items:center;gap:9px;margin-top:20px;border-radius:999px;padding:12px 18px;background:#1e40af;color:#fff!important;font-weight:700;text-decoration:none}
+.event-notification-detail-video:hover{background:#1d4ed8}
+@media(max-width:600px){.event-notification-detail-page{padding:24px 14px}.event-notification-detail-card{border-radius:20px}.event-notification-detail-image{height:260px}}
+</style>
+{% endblock %}
+
+{% block student_nav_toggle %}{% endblock %}
+
+{% block content %}
+{% if base_template == "paneles/alumnos/base.html" %}{% include "paneles/partials/alumno_topbar.html" with titulo="Detalle del evento" %}{% endif %}
+<main class="event-notification-detail-page">
+  <div class="event-notification-detail-shell">
+    <a class="event-notification-detail-back" href="{{ volver_url }}">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      Volver
+    </a>
+    <article class="event-notification-detail-card">
+      {% if evento.imagen %}
+      <img class="event-notification-detail-image" src="{{ evento.imagen.url }}" alt="{{ evento.titulo }}" loading="eager" fetchpriority="high" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+      <div class="event-notification-detail-image event-notification-detail-image--empty" aria-hidden="true" hidden><i class="fa-regular fa-calendar-days"></i></div>
+      {% else %}
+      <div class="event-notification-detail-image event-notification-detail-image--empty" aria-hidden="true"><i class="fa-regular fa-calendar-days"></i></div>
+      {% endif %}
+      <div class="event-notification-detail-content">
+        <span class="event-notification-detail-category">{{ evento.get_tipo_display }}</span>
+        <h1>{{ evento.titulo }}</h1>
+        <div class="event-notification-detail-meta">
+          <span><i class="fa-regular fa-calendar" aria-hidden="true"></i>{{ evento.fecha|date:"d/m/Y" }}</span>
+          {% if evento.hora_inicio %}<span><i class="fa-regular fa-clock" aria-hidden="true"></i>{{ evento.hora_inicio|time:"H:i" }}{% if evento.hora_fin %} – {{ evento.hora_fin|time:"H:i" }}{% endif %}</span>{% endif %}
+        </div>
+        <hr>
+        <div class="event-notification-detail-description">{{ evento.descripcion|linebreaks }}</div>
+        {% if evento.video %}<a class="event-notification-detail-video" href="{{ evento.video }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-play" aria-hidden="true"></i>Ver video del evento</a>{% endif %}
+      </div>
+    </article>
+  </div>
+</main>
+{% endblock %}

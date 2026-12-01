@@ -57,7 +57,7 @@ def notificar_alumnos_nueva_tarea(request, tarea):
             usuario=alumno.usuario,
             titulo="Nueva tarea asignada",
             mensaje=f"{tarea.titulo} fue asignada a {tarea.curso.nombre}. Fecha de entrega: {fecha}.",
-            url=reverse("listar_tareas_alumno"),
+            url=reverse("responder_tarea_alumno", kwargs={"tarea_id": tarea.pk}),
             tipo="tarea",
         ))
         correo = (alumno.usuario.email or "").strip().lower()
@@ -101,7 +101,7 @@ def notificar_alumnos_nueva_tarea(request, tarea):
 
 def notificar_alumno_tarea(request, tarea, alumno):
     """Notify one student when a teacher re-enables an individual task."""
-    url = request.build_absolute_uri(reverse("listar_tareas_alumno"))
+    url = request.build_absolute_uri(reverse("responder_tarea_alumno", kwargs={"tarea_id": tarea.pk}))
     fecha = tarea.fecha_entrega.strftime("%d/%m/%Y") if tarea.fecha_entrega else "Sin fecha límite"
     Notificacion.objects.create(
         usuario=alumno,
