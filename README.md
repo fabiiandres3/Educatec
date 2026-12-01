@@ -231,5 +231,5 @@ de la aplicación.
 ## Documentacion Final del proyecto
 
 ```bash
-https://docs.google.com/document/d/1IvvAGxMQbhCuh6kNDvXS1nsNnK6QicE6Iild1zFYRLI/edit?usp=sharing
+https://docs.google.com/document/d/1eJkrSnKn4-1FR5Jp-ycxFhXxSG62HRXKtZRv06OV84M/edit?usp=drive_link
 ```
