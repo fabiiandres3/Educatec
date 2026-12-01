@@ -8,6 +8,7 @@ from .models import Evento
 from django.http import JsonResponse
 from django.db.models import F, Q
 from django.utils import timezone
+from django.urls import reverse
 from apps.user.decorators import rol_requerido
 from .notifications import notificar_evento
 
@@ -341,11 +342,27 @@ def detalle_evento(
             id=id,
         )
 
+    rol_usuario = ""
+    if request.user.is_authenticated and request.user.rol:
+        rol_usuario = request.user.rol.nombre.strip().casefold()
+
+    rutas_eventos_por_rol = {
+        "alumno": "notificaciones",
+        "docente": "listar_eventos_docente",
+        "acudiente": "dashboard_acudiente",
+        "administrador": "listar_eventos",
+        "admin": "listar_eventos",
+    }
+    nombre_ruta_volver = rutas_eventos_por_rol.get(rol_usuario)
+    if not nombre_ruta_volver and request.GET.get("origen") == "alumno":
+        nombre_ruta_volver = "listar_eventos_alumno"
+    volver_url = reverse(nombre_ruta_volver) if nombre_ruta_volver else f"{reverse('index')}#eventos"
     return render(
         request,
         "eventos/detalle_evento.html",
         {
             "evento": evento,
+            "volver_url": volver_url,
         }
     )
 

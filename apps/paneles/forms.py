@@ -30,8 +30,11 @@ class CuentaPerfilForm(forms.ModelForm):
             "direccion": forms.TextInput(attrs={"autocomplete": "street-address"}),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, permitir_editar_documento=False, **kwargs):
         super().__init__(*args, **kwargs)
+        if not permitir_editar_documento:
+            self.fields["username"].disabled = True
+            self.fields["username"].help_text = "Solo un administrador puede cambiar el documento de identidad."
         for field in self.fields.values():
             field.widget.attrs.update({"class": "account-input"})
         self.fields["first_name"].label = "Nombres"

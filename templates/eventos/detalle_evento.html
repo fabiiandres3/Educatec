@@ -13,9 +13,9 @@
 {% block content %}
 <main class="event-detail-page">
   <div class="event-detail-shell">
-    <a class="event-detail-back" href="{% if request.GET.origen == 'alumno' %}{% url 'listar_eventos_alumno' %}{% else %}{% url 'index' %}#eventos{% endif %}">
+    <a class="event-detail-back" href="{{ volver_url }}">
       <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-      Volver a eventos
+      Volver
     </a>
 
     <article class="event-detail-card">

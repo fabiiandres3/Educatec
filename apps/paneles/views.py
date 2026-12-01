@@ -1891,7 +1891,7 @@ def _configuracion_cuenta(request):
         edad_actual = hoy.year - fecha_nacimiento_cuenta.year - (
             (hoy.month, hoy.day) < (fecha_nacimiento_cuenta.month, fecha_nacimiento_cuenta.day)
         )
-    perfil_form = CuentaPerfilForm(instance=request.user, initial=perfil_initial)
+    perfil_form = CuentaPerfilForm(instance=request.user, initial=perfil_initial, permitir_editar_documento=(rol == "administrador"))
     password_form = PasswordChangeForm(user=request.user)
     solicitud_ajax = request.headers.get("x-requested-with") == "XMLHttpRequest"
     if request.method == "POST" and request.POST.get("action") == "profile":
@@ -1899,6 +1899,7 @@ def _configuracion_cuenta(request):
             request.POST,
             instance=request.user,
             initial=perfil_initial,
+            permitir_editar_documento=(rol == "administrador"),
         )
         if perfil_form.is_valid():
             usuario = perfil_form.save()

@@ -40,7 +40,7 @@
       const rect = hero.getBoundingClientRect();
       const range = Math.max(1, rect.height - window.innerHeight);
       const progress = clamp(-rect.top / range);
-      heroVisual.style.opacity = String(clamp(progress / 0.32));
+      heroVisual.style.opacity = String(clamp(progress / 0.62));
       if (reducedMotion || touchDevice) {
         const zoom = reducedMotion ? 1 : clamp(progress / 0.62);
         heroVisual.style.setProperty("--hero-scale", (0.62 + zoom * 0.38).toFixed(3));
