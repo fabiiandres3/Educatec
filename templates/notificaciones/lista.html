@@ -160,7 +160,7 @@
             {% endif %}
         </div>
 
-        <div class="notification-list">
+        <div class="notification-list" data-view-collection data-view-layout="cards" data-view-item-selector=".notification-item" data-view-key="educatec-view:notificaciones">
             {% for aviso in notificaciones %}
             <article class="notification-item {% if not aviso.leida %}is-unread{% endif %}">
                 <span class="notification-item-icon {% if aviso.tipo == 'evento' %}is-event{% elif aviso.tipo == 'tarea' %}is-task{% elif aviso.tipo == 'calificacion' %}is-grade{% endif %}" aria-hidden="true">

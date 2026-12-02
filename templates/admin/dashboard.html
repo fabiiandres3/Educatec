@@ -97,7 +97,7 @@
             <div class="dashboard-section-heading"><span class="dashboard-section-icon"><i class="fas fa-user-plus"></i></span><div><h2 id="nuevosUsuariosTitulo">Nuevos usuarios</h2><p>Asigna un rol a las cuentas recién registradas.</p></div><span class="dashboard-pill"><i class="fas fa-circle"></i>{{ total_pendientes_rol }} pendientes</span></div>
             <label class="dashboard-search"><i class="fas fa-search"></i><input id="buscarPendientes" type="search" placeholder="Buscar por nombre o correo…" autocomplete="off" aria-label="Buscar nuevos usuarios"></label>
         </header>
-        <div class="pending-grid" id="listaPendientes">
+        <div class="pending-grid" id="listaPendientes" data-view-collection data-view-layout="cards" data-view-item-selector="[data-pending-user]" data-view-key="educatec-view:admin-pendientes">
             {% for usuario_nuevo in usuarios_pendientes_rol %}
                 <article class="pending-card" data-pending-user>
                     <div class="pending-user">
@@ -123,7 +123,7 @@
             <label class="dashboard-search"><i class="fas fa-search"></i><input id="buscarRecientes" type="search" placeholder="Buscar usuario…" autocomplete="off" aria-label="Buscar usuarios recientes"></label>
             <a class="recent-link" href="{% url 'listar_usuarios' %}">Ver todos <i class="fas fa-arrow-right"></i></a>
         </header>
-        <div class="recent-table-wrap"><table class="recent-table"><thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Registro</th></tr></thead><tbody id="tablaRecientes">
+        <div class="recent-table-wrap" data-view-collection data-view-layout="table" data-view-key="educatec-view:admin-recientes"><table class="recent-table"><thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Registro</th></tr></thead><tbody id="tablaRecientes">
             {% for u in usuarios_recientes %}
                 <tr data-recent-user><td><div class="recent-user"><span class="recent-avatar">{{ u.documento|default:u.username|first|upper }}</span>{{ u.get_full_name|default:u.documento|default:u.username }}</div></td><td class="recent-email">{{ u.email|default:"—" }}</td><td><span class="recent-role">{% if u.is_superuser %}Administrador{% elif u.rol %}{{ u.rol.nombre|title }}{% else %}Sin rol{% endif %}</span></td><td><span class="recent-status {% if not u.is_active %}is-inactive{% endif %}">{% if u.is_active %}Activa{% else %}Inactiva{% endif %}</span></td><td>{{ u.date_joined|date:"d/m/Y" }}</td></tr>
             {% empty %}<tr><td colspan="5" class="dashboard-empty">No hay cuentas registradas en los últimos 15 días.</td></tr>{% endfor %}

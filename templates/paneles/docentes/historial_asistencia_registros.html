@@ -31,7 +31,7 @@
 {% if curso_sel %}
 <section class="attendance-history-card">
     <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 fw-bold text-dark mb-0">{{ curso_sel.nombre }} · {{ fecha_sel|date:'d/m/Y' }}</h2><span class="text-secondary">{{ filas|length }} estudiantes</span></div>
-    <div class="table-responsive"><table class="table align-middle mb-0">
+    <div class="table-responsive" data-view-collection data-view-layout="table" data-view-key="educatec-view:docente-asistencia-registros"><table class="table align-middle mb-0">
         <thead><tr><th>Estudiante</th><th>Documento</th><th>Estado</th></tr></thead>
         <tbody>{% for fila in filas %}
             <tr><td>{{ fila.alumnos.usuario.get_full_name|default:fila.alumnos.usuario.documento }}</td><td>{{ fila.alumnos.usuario.documento|default:'—' }}</td><td>{% if fila.asistencia %}<span class="history-state history-{{ fila.asistencia.estado }}">{{ fila.asistencia.get_estado_display }}</span>{% else %}<span class="text-secondary">Sin registro</span>{% endif %}</td></tr>

@@ -6,6 +6,14 @@
   Cursos
 {% endblock %}
 
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/admin/course_folders.css' %}">
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/admin/course_folders.js' %}" defer></script>
+{% endblock %}
+
 {% block content %}
   <link rel="stylesheet" href="{% static 'css/cursos/cursos.css' %}" />
 
@@ -51,33 +59,9 @@
     .course-search-input:focus { border-color:#86a3f2;background:#fff;box-shadow:0 0 0 4px rgba(70,100,205,.1); }
     .course-search-empty { padding:28px 18px;border:1px dashed #dbe3f1;border-radius:14px;background:#fafbff;color:#71809a;text-align:center; }
     .course-search-empty i { display:block;margin-bottom:8px;color:#8296dc;font-size:22px; }
-    .curso-card { position: relative; z-index:0; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 18px; overflow: visible; transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
-    .curso-card:hover { z-index:5; transform: translateY(-5px); border-color: #bfdbfe; box-shadow: 0 14px 30px rgba(15, 23, 42, 0.1); }
-    .curso-card-header { position: relative; overflow:hidden; border-radius:17px 17px 0 0; padding: 23px; background: linear-gradient(135deg, #eff6ff, #eef2ff); }
-    .curso-card-header::after { content: ''; position: absolute; width: 80px; height: 80px; border-radius: 50%; background: rgba(37, 99, 235, 0.07); right: -20px; top: -25px; }
-    .curso-icon { width: 43px; height: 43px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: white; color: #2563eb; margin-bottom: 14px; box-shadow: 0 5px 12px rgba(37, 99, 235, 0.1); }
-    .curso-card-header h3 { position: relative; z-index: 2; margin: 0; color: #172033; font-size: 19px; font-weight: 750; }
-    .curso-card-body { padding: 20px 23px; }
-    .curso-alumnos { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .curso-alumnos-label { color: #64748b; font-size: 13px; }
-    .curso-alumnos-number { color: #1e293b; font-weight: 750; font-size: 15px; }
-    .capacidad-bar { height: 7px; width: 100%; border-radius: 20px; background: #e2e8f0; overflow: hidden; }
-    .capacidad-progress { height: 100%; border-radius: 20px; background: linear-gradient(90deg, #2563eb, #639ef1); transition: width 0.3s ease; }
-    .capacidad-text { margin-top: 8px; color: #94a3b8; font-size: 11px; }
-    .curso-card-actions { padding: 15px 23px; border-top: 1px solid #f1f5f9; display: flex; gap: 8px; }
     .cursos-hero h1 { display:flex; align-items:center; gap:15px; color: #172033; letter-spacing: -.035em; }
     .cursos-hero h1 i { display:grid; place-items:center; flex:0 0 58px; width:58px; height:58px; border-radius:16px; background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; font-size:24px; box-shadow:0 8px 20px rgba(37,99,235,.2); }
     .section-card { border-color: #e6eaf1; box-shadow: 0 6px 22px rgba(15,23,42,.045); }
-    .curso-card { border-color: #e4e9f1; box-shadow: 0 3px 12px rgba(15,23,42,.035); }
-    .curso-card-header { padding: 19px 21px; }
-    .curso-card-body { padding: 17px 21px; }
-    .curso-card-actions { padding: 12px 21px; }
-    .curso-action { position:relative; box-sizing:border-box; flex:0 0 38px; width:38px; min-width:38px; max-width:38px; height:38px; min-height:38px; padding:0; border:0; border-radius:10px; display:flex; align-items:center; justify-content:center; text-decoration:none; transition:0.2s ease; cursor:pointer; }
-    .curso-action.edit { background: #fef3c7; color: #d97706; }
-    .curso-action.delete { background: #fee2e2; color: #dc2626; }
-    .curso-action:hover { transform: translateY(-2px); }
-    .curso-action::after { content:attr(data-tooltip); position:absolute; z-index:20; left:50%; bottom:calc(100% + 9px); padding:7px 10px; border-radius:7px; background:#172033; color:#fff; font-size:11px; font-weight:650; line-height:1.2; white-space:nowrap; pointer-events:none; opacity:0; transform:translate(-50%,4px); transition:opacity .16s ease,transform .16s ease; }
-    .curso-action:hover::after,.curso-action:focus-visible::after { opacity:1; transform:translate(-50%,0); }
 
     .curso-delete-modal[hidden] { display:none; }
     .curso-delete-modal { position:fixed; inset:0; z-index:2000; display:grid; place-items:center; padding:20px; background:rgba(15,23,42,.58); backdrop-filter:blur(4px); }
@@ -621,36 +605,53 @@
 
       <div class="section-body">
         {% if cursos %}
-          <div class="cursos-container">
+          <div class="cursos-container folder-grid" data-view-collection data-view-layout="cards" data-view-item-selector=".course-folder" data-view-key="educatec-view:admin-cursos" data-view-toolbar=".course-section-header">
             {% for curso in cursos %}
-              <div class="curso-card" data-course-card data-course-name="{{ curso.nombre|lower }}">
-                <div class="curso-card-header">
-                  <div class="curso-icon">
-                    <i class="fa-solid fa-graduation-cap"></i>
+              <article class="educatec-folder course-folder" data-course-card data-course-name="{{ curso.nombre|lower }}">
+                <span class="folder-tab">Curso</span>
+                <div class="folder-face">
+                  <div class="folder-identity">
+                    <div class="folder-icon" aria-hidden="true">
+                      {% if curso.imagen %}<img src="{{ curso.imagen.url }}" alt="" loading="lazy">{% else %}<i class="fa-solid fa-folder"></i>{% endif %}
+                    </div>
+                    <div class="folder-copy">
+                      <h3 class="folder-title" title="{{ curso.nombre }}" aria-label="{{ curso.nombre }}">{{ curso.nombre }}</h3>
+                      <span class="folder-subtitle">{{ curso.cantidad_clases }} clase{{ curso.cantidad_clases|pluralize:"s" }} asociada{{ curso.cantidad_clases|pluralize:"s" }}</span>
+                    </div>
                   </div>
-                  <h3>{{ curso.nombre }}</h3>
-                </div>
-
-                <div class="curso-card-body">
-                  <div class="curso-alumnos">
-                    <span class="curso-alumnos-label">
-                      <i class="fa-solid fa-users"></i>
-                      Alumnos
-                    </span>
-                    <span class="curso-alumnos-number">{{ curso.cantidad_alumnos }}/32</span>
+                  <div class="folder-capacity" data-capacity-level="{% if curso.cupos_disponibles == 0 %}full{% elif curso.cupos_disponibles < 8 %}low{% else %}available{% endif %}" aria-label="Disponibilidad: {{ curso.cupos_disponibles }} cupos de 32 libres">
+                    <div class="folder-capacity-heading"><span>Disponibilidad</span><strong>{{ curso.cupos_disponibles }} libres</strong></div>
+                    <div class="folder-capacity-track" role="progressbar" aria-label="{{ curso.cantidad_alumnos }} de 32 cupos ocupados" aria-valuemin="0" aria-valuemax="32" aria-valuenow="{{ curso.cantidad_alumnos }}">
+                      <span class="folder-capacity-fill" style="width:{% widthratio curso.cantidad_alumnos 32 100 %}%"></span>
+                    </div>
+                    <span class="folder-capacity-note">{{ curso.cantidad_alumnos }} de 32 cupos ocupados</span>
                   </div>
-
-                  <div class="capacidad-bar">
-                    <div class="capacidad-progress" style="width: {% widthratio curso.cantidad_alumnos 32 100 %}%;"></div>
+                  <button class="folder-reveal-toggle" type="button" data-folder-toggle aria-expanded="false" aria-controls="course-folder-info-{{ curso.id }}" aria-label="Ver información de {{ curso.nombre }}" title="Ver información del curso"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                  <div class="folder-info" id="course-folder-info-{{ curso.id }}" aria-label="Información de {{ curso.nombre }}">
+                    <h4 class="folder-info-heading">Resumen del curso</h4>
+                    <div class="folder-metrics">
+                      <span class="folder-metric"><i class="fa-solid fa-chair" aria-hidden="true"></i><strong>{{ curso.cupos_disponibles }}</strong> cupos libres</span>
+                      <span class="folder-metric"><i class="fa-solid fa-book-open" aria-hidden="true"></i><strong>{{ curso.cantidad_clases }}</strong> clases</span>
+                    </div>
+                    {% if curso.cantidad_clases %}
+                      <div class="folder-related" aria-label="Clases asociadas">
+                        <span class="folder-related-label">Clases</span>
+                        {% for clase in curso.clases.all %}<span class="folder-related-item" title="{{ clase.titulo }}">{{ clase.titulo }}</span>{% endfor %}
+                      </div>
+                    {% endif %}
+                    {% if curso.docentes_responsables %}
+                      <div class="folder-related" aria-label="Docentes responsables">
+                        <span class="folder-related-label">Docentes</span>
+                        {% for asignacion in curso.docentes_responsables %}<span class="folder-related-item" title="{{ asignacion.docente.usuario.get_full_name|default:asignacion.docente.usuario.documento }}">{{ asignacion.docente.usuario.get_full_name|default:asignacion.docente.usuario.documento }}</span>{% endfor %}
+                      </div>
+                    {% endif %}
+                    <div class="folder-actions">
+                      <a href="{% url 'editar_curso' curso.id %}" class="folder-action edit" aria-label="Editar curso {{ curso.nombre }}"><i class="fa-solid fa-pen" aria-hidden="true"></i> Editar</a>
+                      <button type="button" class="folder-action delete js-confirmar-eliminar-curso" aria-label="Eliminar curso {{ curso.nombre }}" data-delete-url="{% url 'eliminar_curso' curso.id %}" data-course-name="{{ curso.nombre }}"><i class="fa-solid fa-trash" aria-hidden="true"></i> Eliminar</button>
+                    </div>
                   </div>
-                  <div class="capacidad-text">Capacidad utilizada del curso</div>
                 </div>
-
-                <div class="curso-card-actions">
-                  <a href="{% url 'editar_curso' curso.id %}" class="curso-action edit" aria-label="Editar curso {{ curso.nombre }}" data-tooltip="Editar curso"><i class="fa-solid fa-pen"></i></a>
-                  <button type="button" class="curso-action delete js-confirmar-eliminar-curso" aria-label="Eliminar curso {{ curso.nombre }}" data-tooltip="Eliminar curso" data-delete-url="{% url 'eliminar_curso' curso.id %}" data-course-name="{{ curso.nombre }}"><i class="fa-solid fa-trash"></i></button>
-                </div>
-              </div>
+              </article>
             {% endfor %}
           </div>
           <div class="course-search-empty" id="sinCursosCoincidentes" hidden>

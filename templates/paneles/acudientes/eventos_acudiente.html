@@ -24,7 +24,7 @@
 </header>
 
 <h2 class="events-section-title">Próximos eventos</h2>
-<div class="row g-4">
+<div class="row g-4" data-view-collection data-view-layout="cards" data-view-item-selector=".col-md-6" data-view-key="educatec-view:acudiente-eventos-proximos">
     {% for evento in eventos_proximos %}
         <div class="col-md-6 col-xl-4">
             <article class="event-card">
@@ -48,7 +48,7 @@
 
 {% if eventos_pasados %}
     <h2 class="events-section-title">Eventos anteriores</h2>
-    <div class="row g-4">
+    <div class="row g-4" data-view-collection data-view-layout="cards" data-view-item-selector=".col-md-6" data-view-key="educatec-view:acudiente-eventos-anteriores">
         {% for evento in eventos_pasados %}
             <div class="col-md-6 col-xl-4">
                 <article class="event-card">

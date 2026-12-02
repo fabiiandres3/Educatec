@@ -1,6 +1,15 @@
 {% extends 'admin/base_admin.html' %}
+{% load static %}
 
 {% block title %}Clases{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/admin/course_folders.css' %}">
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/admin/course_folders.js' %}" defer></script>
+{% endblock %}
 
 {% block content %}
 
@@ -133,146 +142,6 @@
         border-color: #3875ca;
         color: #ffffff;
         transform: translateY(-1px);
-    }
-
-    /* TABLA */
-    .table-card {
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
-        border-radius: 16px;
-        overflow: hidden;
-        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
-    }
-
-    .table-responsive {
-        overflow-x: auto;
-    }
-
-    .clases-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin: 0;
-    }
-
-    .clases-table thead th {
-        background: #f8fafc;
-        color: #6b7280;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        padding: 15px 18px;
-        border-bottom: 1px solid #e5e7eb;
-        white-space: nowrap;
-    }
-
-    .clases-table tbody td {
-        padding: 16px 18px;
-        border-bottom: 1px solid #f1f5f9;
-        color: #374151;
-        font-size: 14px;
-        vertical-align: middle;
-    }
-
-    .clases-table tbody tr {
-        transition: background 0.2s ease;
-    }
-
-    .clases-table tbody tr:hover {
-        background: #f8fafc;
-    }
-
-    .clases-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    /* ID */
-    .class-id {
-        color: #9ca3af;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    /* NOMBRE */
-    .class-info {
-        display: flex;
-        align-items: center;
-        gap: 11px;
-    }
-
-    .class-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        background: #eef2ff;
-        color: #4688e5;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
-
-    .class-name {
-        color: #1f2937;
-        font-weight: 600;
-    }
-
-    /* CURSO */
-    .course-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 10px;
-        border-radius: 8px;
-        background: #f0fdf4;
-        color: #15803d;
-        font-size: 12px;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    /* ACCIONES */
-    .actions {
-        display: flex;
-        gap: 7px;
-        white-space: nowrap;
-    }
-
-    .action-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        padding: 7px 11px;
-        border-radius: 8px;
-        font-size: 12px;
-        font-weight: 600;
-        text-decoration: none;
-        transition: all 0.2s ease;
-        border: none;
-        cursor: pointer;
-    }
-
-    .btn-edit {
-        background: #fff7ed;
-        color: #c2410c;
-        border: 1px solid #fed7aa;
-    }
-
-    .btn-edit:hover {
-        background: #ffedd5;
-        color: #9a3412;
-    }
-
-    .btn-delete {
-        background: #fef2f2;
-        color: #dc2626;
-        border: 1px solid #fecaca;
-    }
-
-    .btn-delete:hover {
-        background: #fee2e2;
-        color: #b91c1c;
     }
 
     /* ESTADO VACÍO */
@@ -435,19 +304,6 @@
             justify-content: center;
         }
 
-        .clases-table thead th,
-        .clases-table tbody td {
-            padding: 12px;
-        }
-
-        .actions {
-            flex-direction: column;
-        }
-
-        .action-btn {
-            width: 100%;
-        }
-
         .modal-box {
             padding: 25px 20px;
         }
@@ -486,31 +342,14 @@
     .class-filter:hover { color: #3875ca; background: #f5f3ff; }
     .class-filter.active { border-color: #e0e7ff; color: #3875ca; background: #eef2ff; }
     .btn-create { height: 44px; border-radius: 11px; box-shadow: 0 5px 12px rgba(70, 136, 229, .18); }
-    .table-card { border-color: #e8edf4; border-radius: 0 0 16px 16px; box-shadow: 0 8px 24px rgba(15, 23, 42, .04); }
-    .clases-table thead th { padding: 14px 18px; background: #f8fafc; color: #7b8798; font-size: 10px; letter-spacing: .08em; }
-    .clases-table tbody td { padding: 15px 18px; }
-    .clases-table tbody tr { transition: background .18s ease; }
-    .clases-table tbody tr:hover { background: #fafbff; }
-    .class-info { gap: 12px; }
-    .class-icon { width: 42px; height: 42px; border-radius: 13px; background: linear-gradient(145deg, #eef2ff, #e0e7ff); color: #4688e5; }
-    .class-name { display: block; color: #1e293b; font-size: 14px; font-weight: 700; }
-    .class-id { display: block; margin-top: 3px; color: #94a3b8; font-size: 11px; font-weight: 550; }
-    .course-list { display: flex; flex-wrap: wrap; gap: 6px; }
-    .course-badge { padding: 6px 9px; border: 1px solid #d1fae5; border-radius: 999px; background: #f0fdf4; color: #15803d; font-size: 11px; font-weight: 650; }
-    .course-empty { display: inline-flex; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid #e2e8f0; border-radius: 999px; background: #f8fafc; color: #64748b; font-size: 11px; font-weight: 600; }
-    .actions { justify-content: flex-end; gap: 7px; }
-    .action-btn { min-height: 34px; padding: 0 10px; border-radius: 9px; }
-    .btn-edit { border-color: #e0e7ff; background: #f5f3ff; color: #4688e5; }
-    .btn-edit:hover { border-color: #c7d2fe; background: #eef2ff; color: #3060a3; transform: translateY(-1px); }
-    .btn-delete:hover { transform: translateY(-1px); }
     .list-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; border-top: 1px solid #eef2f7; color: #64748b; background: #fff; font-size: 12px; }
     .empty-state { padding: 58px 20px !important; }
     .empty-icon { background: #eef2ff; color: #639ef1; }
     .empty-title { color: #1e293b; font-size: 17px; }
     .empty-text { color: #64748b; line-height: 1.6; }
     @media (max-width: 900px) { .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .overview-card:last-child { grid-column: 1 / -1; } }
-    @media (max-width: 768px) { .clases-page { padding: 12px 0 28px; } .page-header { align-items: flex-start; } .overview-grid { gap: 9px; } .overview-card { min-height: 78px; padding: 13px; gap: 10px; } .overview-icon { flex-basis: 38px; width: 38px; height: 38px; } .toolbar { align-items: stretch; padding: 13px; } .toolbar-controls { align-items: stretch; flex-direction: column; } .search-box { width: 100%; } .class-filters { overflow-x: auto; flex-wrap: nowrap; } .class-filter { white-space: nowrap; } .actions { flex-direction: row; } .action-btn { width: auto; } .list-footer { align-items: flex-start; flex-direction: column; } }
-    @media (max-width: 480px) { .overview-grid { grid-template-columns: 1fr 1fr; } .overview-card:last-child { grid-column: 1 / -1; } .overview-value { font-size: 22px; } .clases-table thead th, .clases-table tbody td { padding: 11px 10px; } .actions .action-btn { width: 36px; min-width: 36px; padding: 0; font-size: 0; } .actions .action-btn i { font-size: 13px; } }
+    @media (max-width: 768px) { .clases-page { padding: 12px 0 28px; } .page-header { align-items: flex-start; } .overview-grid { gap: 9px; } .overview-card { min-height: 78px; padding: 13px; gap: 10px; } .overview-icon { flex-basis: 38px; width: 38px; height: 38px; } .toolbar { align-items: stretch; padding: 13px; } .toolbar-controls { align-items: stretch; flex-direction: column; } .search-box { width: 100%; } .class-filters { overflow-x: auto; flex-wrap: nowrap; } .class-filter { white-space: nowrap; } .list-footer { align-items: flex-start; flex-direction: column; } }
+    @media (max-width: 480px) { .overview-grid { grid-template-columns: 1fr 1fr; } .overview-card:last-child { grid-column: 1 / -1; } .overview-value { font-size: 22px; } }
 
 </style>
 
@@ -552,49 +391,57 @@
         </div>
     </div>
 
-    <div class="table-card">
-        <div class="table-responsive">
-            <table class="clases-table">
-                <thead><tr><th>Clase</th><th>Cursos asignados</th><th style="text-align:right">Acciones</th></tr></thead>
-                <tbody>
-                    {% for clase in clases %}
-                    <tr class="clase-row" data-course-status="{% if clase.cursos.exists %}assigned{% else %}unassigned{% endif %}">
-                        <td>
-                            <div class="class-info">
-                                <div class="class-icon"><i class="fas fa-book-open"></i></div>
-                                <div><span class="class-name">{{ clase.titulo }}</span><span class="class-id">C&oacute;digo #{{ clase.id }}</span></div>
+    <div class="class-folder-panel">
+        <div class="clases-folder-grid folder-grid" id="clasesGrid" data-view-collection data-view-layout="cards" data-view-item-selector=".class-folder" data-view-key="educatec-view:admin-clases" data-view-toolbar=".toolbar">
+            {% for clase in clases %}
+                <article class="educatec-folder class-folder folder-card clase-row" data-course-status="{% if clase.cantidad_cursos %}assigned{% else %}unassigned{% endif %}">
+                    <span class="folder-tab">Clase</span>
+                    <div class="folder-face">
+                        <div class="folder-identity">
+                            <div class="folder-icon" aria-hidden="true"><i class="fa-solid fa-folder-open"></i></div>
+                            <div class="folder-copy">
+                                <h3 class="folder-title" title="{{ clase.titulo }}" aria-label="{{ clase.titulo }}">{{ clase.titulo }}</h3>
+                                <span class="folder-subtitle">{% if clase.cantidad_cursos %}<i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> {% for curso in clase.cursos.all %}{% if forloop.first %}{{ curso.nombre }}{% endif %}{% endfor %}{% if clase.cantidad_cursos > 1 %} · +{{ clase.cantidad_cursos|add:"-1" }} cursos{% endif %}{% else %}Sin curso asignado{% endif %}</span>
                             </div>
-                        </td>
-                        <td>
-                            {% if clase.cursos.exists %}
-                            <div class="course-list">
-                                {% for curso in clase.cursos.all %}<span class="course-badge"><i class="fas fa-graduation-cap"></i> {{ curso.nombre }}</span>{% endfor %}
+                        </div>
+                        <button class="folder-reveal-toggle" type="button" data-folder-toggle aria-expanded="false" aria-controls="class-folder-info-{{ clase.id }}" aria-label="Ver información de {{ clase.titulo }}" title="Ver información de la clase"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                        <div class="folder-info" id="class-folder-info-{{ clase.id }}" aria-label="Información de {{ clase.titulo }}">
+                            <h4 class="folder-info-heading">Resumen de la clase</h4>
+                            <div class="folder-metrics">
+                                <span class="folder-metric"><i class="fa-solid fa-users" aria-hidden="true"></i><strong>{{ clase.cantidad_alumnos }}</strong> alumnos</span>
+                                <span class="folder-metric"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><strong>{{ clase.cantidad_cursos }}</strong> cursos</span>
                             </div>
-                            {% else %}
-                            <span class="course-empty"><i class="fas fa-minus-circle"></i> A&uacute;n sin curso</span>
+                            {% if clase.cantidad_cursos %}
+                                <div class="folder-related" aria-label="Cursos asociados">
+                                    <span class="folder-related-label">Cursos</span>
+                                    {% for curso in clase.cursos.all %}<span class="folder-related-item" title="{{ curso.nombre }}">{{ curso.nombre }}</span>{% endfor %}
+                                </div>
                             {% endif %}
-                        </td>
-                        <td>
-                            <div class="actions">
-                                <a href="{% url 'editar_clase' clase.id %}" class="action-btn btn-edit" title="Editar clase"><i class="fas fa-pen"></i> Editar</a>
-                                <button type="button" class="action-btn btn-delete" title="Eliminar clase" onclick="abrirModalEliminarClase('{{ clase.id }}','{{ clase.titulo|escapejs }}')"><i class="fas fa-trash-alt"></i> Eliminar</button>
+                            {% if clase.asignaciones_con_docente %}
+                                <div class="folder-related" aria-label="Docentes responsables">
+                                    <span class="folder-related-label">Docentes</span>
+                                    {% for asignacion in clase.asignaciones_con_docente %}<span class="folder-related-item" title="{{ asignacion.docente.usuario.get_full_name|default:asignacion.docente.usuario.documento }}">{{ asignacion.docente.usuario.get_full_name|default:asignacion.docente.usuario.documento }}</span>{% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="folder-actions">
+                                <a href="{% url 'editar_clase' clase.id %}" class="folder-action edit" aria-label="Editar clase {{ clase.titulo }}"><i class="fas fa-pen" aria-hidden="true"></i> Editar</a>
+                                <button type="button" class="folder-action delete" aria-label="Eliminar clase {{ clase.titulo }}" onclick="abrirModalEliminarClase('{{ clase.id }}','{{ clase.titulo|escapejs }}')"><i class="fas fa-trash-alt" aria-hidden="true"></i> Eliminar</button>
                             </div>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr><td colspan="3" class="empty-state">
-                        <div class="empty-icon"><i class="fas fa-chalkboard"></i></div>
-                        <div class="empty-title">Todav&iacute;a no hay clases</div>
-                        <div class="empty-text">Crea la primera clase para empezar a organizar los cursos.</div>
-                    </td></tr>
-                    {% endfor %}
-                    <tr id="noResults" hidden><td colspan="3" class="empty-state">
-                        <div class="empty-icon"><i class="fas fa-search"></i></div>
-                        <div class="empty-title">No encontramos clases</div>
-                        <div class="empty-text">Prueba con otro nombre o cambia el filtro.</div>
-                    </td></tr>
-                </tbody>
-            </table>
+                        </div>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="class-folder-empty empty-state">
+                    <div class="empty-icon"><i class="fas fa-chalkboard"></i></div>
+                    <div class="empty-title">Todav&iacute;a no hay clases</div>
+                    <div class="empty-text">Crea la primera clase para empezar a organizar los cursos.</div>
+                </div>
+            {% endfor %}
+        </div>
+        <div id="noResults" class="class-folder-empty empty-state" hidden>
+            <div class="empty-icon"><i class="fas fa-search"></i></div>
+            <div class="empty-title">No encontramos clases</div>
+            <div class="empty-text">Prueba con otro nombre o cambia el filtro.</div>
         </div>
         <div class="list-footer"><span id="visibleClasses">{{ clases|length }} clases visibles</span><span>Haz clic en editar para actualizar sus cursos.</span></div>
     </div>

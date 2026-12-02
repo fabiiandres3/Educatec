@@ -800,7 +800,7 @@ Buscar eventos...
 
     {% if eventos %}
 
-        <div class="eventos-grid">
+        <div class="eventos-grid" data-view-collection data-view-layout="cards" data-view-item-selector=".evento-card" data-view-key="educatec-view:docente-eventos">
 
             {% for evento in eventos %}
 

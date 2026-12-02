@@ -966,7 +966,7 @@ html[data-theme="dark"] .sin-eventos p { color:#adbbd2; }
         <span class="eventos-results-count" id="upcomingCount">{{ eventos_proximos|length }} pr&oacute;ximos</span>
     </div>
 
-    <div class="eventos-grid" id="upcomingEventsGrid">
+    <div class="eventos-grid" id="upcomingEventsGrid" data-view-collection data-view-layout="cards" data-view-item-selector=".evento-card" data-view-key="educatec-view:alumno-eventos">
         {% for evento in eventos_proximos %}
             {% include "admin/eventos/_evento_card_alumno.html" with evento=evento proximo=True %}
         {% empty %}

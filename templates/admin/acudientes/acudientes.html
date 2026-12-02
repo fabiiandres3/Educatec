@@ -531,12 +531,12 @@
 
     <section class="guardian-table-card mt-4">
         <h2><span class="guardian-heading-icon"><i class="fas fa-diagram-project"></i></span><span><small class="guardian-eyebrow">VÍNCULOS</small><strong>Relaciones acudiente–alumno</strong></span><span class="guardian-heading-count">{{ relaciones|length }}</span></h2>
-                <div class="nav-list-tools">
+                <div class="nav-list-tools" data-view-toolbar>
             <div class="nav-list-filters"><span class="nav-list-count">{{ relaciones|length }} relaciones</span></div>
             <label class="nav-list-search"><i class="fas fa-search"></i><input type="search" id="buscarRelaciones" placeholder="Buscar relaci&oacute;n..." aria-label="Buscar relaci&oacute;n"></label>
             <span class="nav-list-count" id="conteoRelaciones"></span>
         </div>
-<div class="table-responsive">
+<div class="table-responsive" data-view-collection data-view-layout="table" data-view-key="educatec-view:admin-relaciones-acudiente">
             <table class="guardian-table">
                 <thead><tr><th>Acudiente</th><th>Alumno</th><th>Curso</th><th>Parentesco</th><th>Principal</th><th>Autorizado</th><th>Acción</th></tr></thead>
                 <tbody>
@@ -566,7 +566,7 @@
     </section>
 <section class="guardian-table-card">
         <h2><span class="guardian-heading-icon"><i class="fas fa-users"></i></span><span><small class="guardian-eyebrow">DIRECTORIO</small><strong>Acudientes registrados</strong></span><span class="guardian-heading-count">{{ acudientes|length }}</span><button class="role-edit-trigger ms-auto" type="button" data-bs-toggle="modal" data-bs-target="#editarRolesModal"><i class="fas fa-user-gear" aria-hidden="true"></i>Editar rol</button></h2>
-                <div class="nav-list-tools">
+                <div class="nav-list-tools" data-view-toolbar>
             <div class="nav-list-filters" role="group" aria-label="Filtrar acudientes">
                 <button type="button" class="nav-list-filter active" data-guardian-filter="todos">Todos</button>
                 <button type="button" class="nav-list-filter" data-guardian-filter="activo">Activos</button>
@@ -575,7 +575,7 @@
             <label class="nav-list-search"><i class="fas fa-search"></i><input type="search" id="buscarAcudientes" placeholder="Buscar acudiente..." aria-label="Buscar acudiente"></label>
             <span class="nav-list-count" id="conteoAcudientes"></span>
         </div>
-<div class="table-responsive">
+<div class="table-responsive" data-view-collection data-view-layout="table" data-view-key="educatec-view:admin-acudientes">
             <table class="guardian-table">
                 <thead>
                     <tr><th>Acudiente</th><th>Documento</th><th>Correo</th><th>Teléfono</th><th>Alumnos relacionados</th><th>Estado</th></tr>

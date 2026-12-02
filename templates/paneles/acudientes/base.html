@@ -32,6 +32,7 @@
         rel="stylesheet"
     >
     <link rel="stylesheet" href="{% static 'css/paneles/cuenta_tema.css' %}">
+    <link rel="stylesheet" href="{% static 'css/list_view_toggle.css' %}">
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('educatec-theme')==='dark'?'dark':'light'}catch(e){}</script>
 
     <style>
@@ -323,6 +324,7 @@
 
 {% include 'paneles/partials/notificaciones_toast.html' %}
 <script src="{% static 'js/paneles/notificaciones_toast.js' %}"></script>
+<script src="{% static 'js/list_view_toggle.js' %}" defer></script>
 
 <script src="{% static 'js/paneles/cuenta_tema.js' %}"></script>
 <script src="{% static 'js/paneles/fecha_nacimiento_edad.js' %}"></script>

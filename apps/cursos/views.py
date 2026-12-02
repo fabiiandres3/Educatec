@@ -1,11 +1,13 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction
 import pandas as pd
-from django.db.models import Count
+from django.db.models import Count, F, Prefetch, Value
+from django.db.models.functions import Greatest
 from django.contrib import messages
 
 from apps.user.models import Usuario, Roles
 from apps.alumnos.models import Alumnos
+from apps.docentes.models import AsignacionDocente
 
 from .forms import CursosForm
 from .models import Cursos
@@ -31,7 +33,21 @@ def _alumnos_del_listado():
 def _cursos_del_listado():
     return (
         Cursos.objects
-        .annotate(cantidad_alumnos=Count("alumnos", distinct=True))
+        .annotate(
+            cantidad_alumnos=Count("alumnos", distinct=True),
+            cantidad_clases=Count("clases", distinct=True),
+        )
+        .annotate(cupos_disponibles=Greatest(Value(0), Value(32) - F("cantidad_alumnos")))
+        .prefetch_related(
+            "clases",
+            Prefetch(
+                "asignaciones_docentes",
+                queryset=AsignacionDocente.objects.filter(clase__isnull=True).select_related(
+                    "docente__usuario"
+                ),
+                to_attr="docentes_responsables",
+            ),
+        )
         .order_by("nombre", "pk")
     )
 

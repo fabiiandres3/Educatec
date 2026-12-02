@@ -104,7 +104,7 @@
     </section>
 
     <!-- FEED / LISTADO DE TAREAS -->
-    <main class="tasks-feed">
+    <main class="tasks-feed" data-view-collection data-view-layout="cards" data-view-item-selector=".task-card" data-view-key="educatec-view:docente-tareas">
         {% for tarea in tareas %}
         <article class="task-card {% if not tarea.activa %}task-disabled{% endif %}">
             

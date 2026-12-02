@@ -59,6 +59,7 @@ cd mi_parte
 ## 2. Crear entorno virtual
 
 ```bash
+python3 -m venv env
 python -m venv env
 ```
 

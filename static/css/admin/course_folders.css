@@ -1,0 +1,96 @@
+/* Carpetas digitales para los listados de cursos y clases del administrador. */
+.page-body .folder-grid{position:relative;overflow:visible;align-items:stretch;gap:20px}
+.page-body .educatec-folder{--folder-surface:#fff;--folder-tab:#e5edff;--folder-border:#d6e0f0;--folder-accent:#3868c8;--folder-accent-soft:#edf3ff;--folder-text:#1e293b;--folder-muted:#68778e;box-sizing:border-box;position:relative;isolation:isolate;min-width:0;min-height:204px;border:1px solid var(--folder-border);border-radius:15px;background:var(--folder-surface);box-shadow:0 5px 16px rgba(24,42,76,.055);transition:box-shadow .2s ease,border-color .2s ease}
+.page-body .educatec-folder::before{position:absolute;top:-9px;left:16px;width:76px;height:18px;border:1px solid var(--folder-border);border-bottom:0;border-radius:9px 9px 0 0;background:var(--folder-tab);content:"";transition:background-color .2s ease}
+.page-body .educatec-folder:hover,.page-body .educatec-folder:focus-within{z-index:2;border-color:#aebfe0;box-shadow:0 12px 26px rgba(24,42,76,.13)}
+.page-body .folder-tab{position:absolute;z-index:2;top:-8px;left:23px;max-width:calc(100% - 46px);overflow:hidden;color:#56709d;font-size:10px;font-weight:750;letter-spacing:.025em;text-overflow:ellipsis;white-space:nowrap}
+.page-body .folder-face{box-sizing:border-box;position:relative;min-height:202px;padding:28px 18px 16px}
+.page-body .folder-identity{display:flex;align-items:center;gap:14px;min-width:0;padding-right:37px}
+.page-body .folder-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;overflow:hidden;border:1px solid #dce6f6;border-radius:13px;background:var(--folder-accent-soft);color:var(--folder-accent);font-size:20px}
+.page-body .folder-icon img{width:100%;height:100%;object-fit:cover}
+.page-body .folder-copy{min-width:0}
+.page-body .folder-title{display:-webkit-box;overflow:hidden;margin:0;color:var(--folder-text);font-size:16px;font-weight:750;line-height:1.35;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.page-body .folder-subtitle{display:block;margin-top:5px;color:var(--folder-muted);font-size:11px;line-height:1.4}
+.page-body .folder-capacity{display:grid;gap:7px;margin-top:16px}
+.page-body .folder-capacity-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--folder-muted);font-size:13px;font-weight:650}
+.page-body .folder-capacity-heading strong{color:var(--folder-accent);font-size:16px;font-weight:750}
+.page-body .folder-capacity-track{height:12px;overflow:hidden;border-radius:99px;background:#e9eef6}
+.page-body .folder-capacity-fill{display:block;width:0;max-width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#24a66a,#51ca87);transition:width .3s ease}
+.page-body .folder-capacity-note{color:var(--folder-muted);font-size:12px;line-height:1.3}
+.page-body .folder-capacity[data-capacity-level="available"] .folder-capacity-heading strong{color:#16804d}
+.page-body .folder-capacity[data-capacity-level="low"] .folder-capacity-heading strong{color:#b86a08}
+.page-body .folder-capacity[data-capacity-level="low"] .folder-capacity-fill{background:linear-gradient(90deg,#e58a16,#ffc04d)}
+.page-body .folder-capacity[data-capacity-level="full"] .folder-capacity-heading strong{color:#bd3039}
+.page-body .folder-capacity[data-capacity-level="full"] .folder-capacity-fill{background:linear-gradient(90deg,#c82d3a,#f16c75)}
+.page-body .folder-reveal-toggle{position:absolute;z-index:5;top:12px;right:12px;display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid #e1e8f2;border-radius:9px;background:rgba(255,255,255,.78);color:#61718a;cursor:pointer;transition:background-color .16s,color .16s,border-color .16s}
+.page-body .folder-reveal-toggle:hover,.page-body .folder-reveal-toggle:focus-visible{outline:2px solid #8ba7eb;outline-offset:2px;border-color:#b7c8ed;background:#fff;color:var(--folder-accent)}
+.page-body .folder-reveal-toggle i{transition:transform .2s ease}
+.page-body .folder-details-open .folder-reveal-toggle i{transform:rotate(180deg)}
+.page-body .folder-info{box-sizing:border-box;position:absolute;z-index:4;inset:0;display:flex;flex-direction:column;gap:5px;overflow:auto;padding:38px 14px 9px;border-radius:14px;background:var(--folder-surface);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(5px);transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s}
+.page-body .educatec-folder:hover .folder-info,.page-body .educatec-folder:focus-within .folder-info,.page-body .folder-details-open .folder-info{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);transition:opacity .2s ease,transform .2s ease,visibility 0s linear 0s}
+.page-body .folder-info-heading{margin:0;color:var(--folder-muted);font-size:10px;font-weight:750;letter-spacing:.07em;text-transform:uppercase}
+.page-body .folder-metrics{display:flex;flex-wrap:wrap;gap:6px}
+.page-body .folder-metric{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #e3eaf4;border-radius:9px;background:#f8faff;color:#52617a;font-size:13px}
+.page-body .folder-metric i{color:var(--folder-accent)}
+.page-body .folder-metric strong{color:var(--folder-text);font-size:16px}
+.page-body .folder-related{display:flex;align-items:center;flex-wrap:wrap;gap:6px;max-height:none;overflow:visible}
+.page-body .folder-related-label{flex:0 0 auto;color:var(--folder-muted);font-size:10px;font-weight:700}
+.page-body .folder-related-item{max-width:100%;overflow-wrap:anywhere;padding:5px 8px;border:1px solid #e2eaf7;border-radius:7px;background:var(--folder-accent-soft);color:#526a96;font-size:11px;white-space:normal}
+.page-body .folder-actions{display:flex;align-items:center;gap:8px;min-height:31px;margin-top:auto;padding-top:5px;border-top:1px solid #edf1f6}
+.page-body .folder-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:30px;padding:0 10px;border:1px solid #dfe7f2;border-radius:9px;background:#fff;color:#46556d;font-size:11px;font-weight:700;text-decoration:none;cursor:pointer;transition:background-color .16s,border-color .16s,color .16s}
+.page-body .toolbar>.educatec-view-switch,.page-body .course-section-header>.educatec-view-switch{margin:0}
+.page-body .folder-action:hover{border-color:#bac9e3;background:#f5f8fd;color:#263b61}
+.page-body .folder-action.edit i{color:#3868c8}
+.page-body .folder-action.delete{margin-left:auto;border-color:#f0dede;color:#a84d55}
+.page-body .folder-action.delete i{color:#c25b62}
+.page-body .folder-action.delete:hover{border-color:#e9c4c6;background:#fff6f6}
+.page-body .folder-card[hidden]{display:none!important}
+.page-body .folder-grid[data-view-mode="list"] .educatec-folder{width:100%;min-height:150px}
+.page-body .folder-grid[data-view-mode="list"] .folder-face{min-height:148px}
+.page-body .folder-grid[data-view-mode="list"] .folder-info{inset:0 0 0 auto;width:min(54%,520px);border-left:1px solid #edf1f6;border-radius:0 14px 14px 0}
+.page-body .folder-grid[data-view-mode="list"] .folder-identity{max-width:45%;min-height:90px}
+.page-body .folder-grid[data-view-mode="list"] .folder-tab{max-width:42%}
+
+body:has(.educatec-folder.folder-details-open)::before{position:fixed;z-index:999;inset:0;background:rgba(15,23,42,.28);content:"";backdrop-filter:blur(6px);animation:folder-backdrop-in .24s ease both}
+.page-body.folder-popup-layer{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:18px;pointer-events:none}
+.page-body.folder-popup-layer>.educatec-folder.folder-details-open{position:relative;top:auto;left:auto;z-index:1;width:min(680px,calc(100vw - 36px));max-height:min(78vh,760px);overflow:auto;transform:none;pointer-events:auto;border-color:var(--folder-border);border-radius:18px;box-shadow:0 24px 70px rgba(18,30,52,.28)}
+.page-body .educatec-folder.folder-details-open::before{display:none}
+.page-body .educatec-folder.folder-details-open>.folder-tab{position:relative;top:auto;left:auto;display:inline-block;max-width:calc(100% - 52px);margin:18px 0 0 26px;padding:5px 11px;overflow:hidden;border:1px solid var(--folder-border);border-radius:8px 8px 0 0;background:var(--folder-tab);color:#56709d;font-size:12px;line-height:1.2;text-overflow:ellipsis}
+.page-body .educatec-folder.folder-details-open .folder-face{min-height:0;padding:16px 26px 22px}
+.page-body .educatec-folder.folder-details-open .folder-identity{max-width:none;padding-right:42px}
+.page-body .educatec-folder.folder-details-open .folder-info{position:relative;inset:auto;width:auto;max-height:none;overflow:visible;margin-top:18px;padding:16px 0 0;border-top:1px solid var(--folder-border);border-left:0;border-radius:0;background:transparent;opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.page-body .educatec-folder.folder-details-open .folder-related{align-items:flex-start}
+.page-body .educatec-folder.folder-details-open .folder-related-label{padding-top:7px;font-size:12px}
+.page-body .educatec-folder.folder-details-open .folder-related-item{font-size:13px}
+.page-body .educatec-folder.folder-details-open .folder-actions{margin-top:16px;padding-top:10px}
+@keyframes folder-backdrop-in{from{opacity:0}to{opacity:1}}
+
+.page-body .class-folder{--folder-accent:#427d78;--folder-accent-soft:#edf6f4;--folder-tab:#e2f0ed;--folder-border:#d2e3df}
+.page-body .class-folder .folder-icon{border-color:#d7e8e4}
+.page-body .class-folder .folder-related-item{border-color:#d7e8e4;color:#426f6a}
+
+html[data-theme="dark"] .page-body .educatec-folder{--folder-surface:#172235;--folder-tab:#263750;--folder-border:#40516b;--folder-accent:#9db8ff;--folder-accent-soft:#24344d;--folder-text:#e6edf7;--folder-muted:#aab8cc;border-color:var(--folder-border);background:var(--folder-surface);box-shadow:0 8px 24px rgba(0,0,0,.24)}
+html[data-theme="dark"] .page-body .educatec-folder::before{border-color:var(--folder-border);background:var(--folder-tab)}
+html[data-theme="dark"] .page-body .folder-tab{color:#c1d1f1}
+html[data-theme="dark"] .page-body .folder-icon{border-color:var(--folder-border);background:var(--folder-accent-soft);color:var(--folder-accent)}
+html[data-theme="dark"] .page-body .folder-capacity-track{background:#2a3950}
+html[data-theme="dark"] .page-body .folder-capacity[data-capacity-level="available"] .folder-capacity-heading strong{color:#66d69c}
+html[data-theme="dark"] .page-body .folder-capacity[data-capacity-level="low"] .folder-capacity-heading strong{color:#ffc46b}
+html[data-theme="dark"] .page-body .folder-capacity[data-capacity-level="full"] .folder-capacity-heading strong{color:#ff8790}
+html[data-theme="dark"] .page-body .folder-reveal-toggle{border-color:var(--folder-border);background:#202d42;color:#c1cce0}
+html[data-theme="dark"] .page-body .folder-info{background:var(--folder-surface)}
+html[data-theme="dark"] .page-body .folder-metric{border-color:var(--folder-border);background:var(--folder-raised,#202d42);color:#c1cce0}
+html[data-theme="dark"] .page-body .folder-metric strong{color:var(--folder-text)}
+html[data-theme="dark"] .page-body .folder-related-item{border-color:var(--folder-border);background:var(--folder-accent-soft);color:#c1d1f1}
+html[data-theme="dark"] .page-body .folder-actions{border-color:var(--folder-border)}
+html[data-theme="dark"] .page-body .folder-action{border-color:var(--folder-border);background:#202d42;color:var(--folder-text)}
+html[data-theme="dark"] .page-body .folder-action:hover{background:#2b3a52}
+html[data-theme="dark"] .page-body .folder-action.delete{border-color:#70404a;color:#ffbac4}
+html[data-theme="dark"] .page-body .folder-grid[data-view-mode="list"] .folder-info{border-left-color:var(--folder-border)}
+html[data-theme="dark"] .page-body .class-folder{--folder-accent:#8ec8bd;--folder-accent-soft:#213c3a;--folder-tab:#263f3d;--folder-border:#3c5b57}
+html[data-theme="dark"] .page-body .list-footer{border-color:var(--folder-border);background:var(--folder-surface);color:var(--folder-muted)}
+
+@media(max-width:760px){.page-body .folder-grid[data-view-mode="list"] .educatec-folder{min-height:204px}.page-body .folder-grid[data-view-mode="list"] .folder-face{min-height:202px}.page-body .folder-grid[data-view-mode="list"] .folder-info{inset:0;width:auto;border-left:0;border-radius:14px}.page-body .folder-grid[data-view-mode="list"] .folder-identity{max-width:none}.page-body .folder-grid[data-view-mode="list"] .folder-tab{max-width:calc(100% - 46px)}}
+@media(max-width:520px){.page-body .folder-grid{gap:17px}.page-body .educatec-folder{min-height:194px}.page-body .folder-face{min-height:192px;padding-right:14px;padding-left:14px}.page-body .folder-identity{gap:10px}.page-body .folder-icon{flex-basis:42px;width:42px;height:42px}.page-body .folder-title{font-size:14px}.page-body .folder-info{padding-right:13px;padding-left:13px}.page-body .educatec-folder.folder-details-open>.folder-tab{max-width:calc(100% - 44px);margin:16px 0 0 18px}.page-body .educatec-folder.folder-details-open .folder-face{padding:14px 18px 18px}}
+@media(hover:none){.page-body .folder-reveal-toggle{background:#fff}}
+@media(prefers-reduced-motion:reduce){.page-body .educatec-folder,.page-body .folder-reveal-toggle,.page-body .folder-reveal-toggle i,.page-body .folder-info,.page-body .folder-action,.page-body .folder-capacity-fill{transition:none}body:has(.educatec-folder.folder-details-open)::before{animation:none}}
