@@ -38,8 +38,19 @@
         .sidebar .menu { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
         .sidebar .menu::-webkit-scrollbar { display: none; }
         .profile { display: none !important; }
-        .user-area { gap: 20px; }
-        .user-area::after { content: "\f590"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 1.3rem; line-height: 1; color: inherit; }
+        .docente-account-bar { display:flex; justify-content:space-between; align-items:center; min-height:80px; margin:0 0 18px; padding:16px 20px 16px 70px; border:1px solid rgba(255,255,255,.9); border-radius:22px; background:#f8fafc; color:#0f172a; box-shadow:0 8px 24px rgba(19,43,91,.08); }
+        .docente-account-heading { margin:0; color:#0f172a; font-size:16px; font-weight:750; }
+        .docente-account-user { display:flex; align-items:center; gap:10px; color:#0f172a; font-size:13px; }
+        .docente-account-avatar { display:flex; flex:0 0 36px; align-items:center; justify-content:center; width:36px; height:36px; border:1px solid rgba(15,23,42,.12); border-radius:50%; background:#0b1220; color:#fff; font-size:12px; font-weight:700; box-shadow:0 4px 12px rgba(15,23,42,.16); }
+        .docente-account-copy { display:grid; gap:2px; }
+        .docente-account-name { color:#0f172a; font-size:15px; font-weight:650; }
+        .docente-account-role { color:#64748b; font-size:12px; line-height:1.25; }
+        .docente-topbar-notifications { position:relative; display:grid; flex:0 0 44px; place-items:center; width:44px; height:44px; margin-right:2px; border:1px solid #cbd5e1; border-radius:14px; background:#e8eef7; color:#2563eb; text-decoration:none; box-shadow:0 4px 12px rgba(15,23,42,.08); }
+        .docente-topbar-notifications i { font-size:17px; }
+        .docente-topbar-notification-count { position:absolute; top:-5px; right:-5px; display:grid; min-width:19px; height:19px; place-items:center; padding:0 4px; border:2px solid #f8fafc; border-radius:999px; background:#f43f5e; color:#fff; font-size:10px; font-weight:700; }
+        .docente-page-heading { display:flex; align-items:center; gap:12px; min-width:0; }
+        .docente-page-heading .nav-toggle-button { display:grid; place-items:center; flex:0 0 40px; width:40px; height:40px; border:1px solid #475569; border-radius:11px; background:#0f172a; color:#e2e8f0; font-size:16px; cursor:pointer; transition:background .18s ease,color .18s ease; }
+        .docente-page-heading .nav-toggle-button:hover { background:#334155; color:#7dd3fc; }
         .notification { display: flex; align-items: center; line-height: 1; }
         .wave-hand { display: inline-block; transform-origin: 70% 80%; animation: wave-greeting 1.4s ease-in-out infinite; }
         @keyframes wave-greeting { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(18deg); } 50% { transform: rotate(-8deg); } 75% { transform: rotate(18deg); } }
@@ -51,13 +62,15 @@
     <link rel="stylesheet" href="{% static 'css/tareas/tareas_modern_suite.css' %}?v=20261022">
 {% include "partials/page_transition_assets.html" %}
 <style>
-.nav-toggle-button { display:none; }
 .nav-menu-overlay { display:none; }
 @media (max-width:768px) {
   .nav-toggle-button { position:fixed; top:14px; left:14px; z-index:1200; display:grid; place-items:center; width:44px; height:44px; border:1px solid #334155; border-radius:12px; background:#081b3a; color:#fff; font-size:19px; box-shadow:0 6px 18px rgba(15,23,42,.22); cursor:pointer; }
   .nav-toggle-button:hover { background:#006eff; }
   .nav-menu-overlay { position:fixed; inset:0; z-index:1090; background:rgba(15,23,42,.48); }
   body.nav-open .nav-menu-overlay { display:block; }
+  .docente-account-bar { padding-right:12px; }
+  .docente-account-heading { font-size:15px; }
+  .docente-account-name { max-width:34vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .sidebar { position:fixed; inset:0 auto 0 0; z-index:1100; width:min(280px,85vw); height:100dvh; overflow-y:auto; transform:translateX(-100%); transition:transform .25s ease; }
   .sidebar.is-open { transform:translateX(0); }
   .content { min-width:0; }
@@ -84,9 +97,7 @@
     transition: margin-left .32s cubic-bezier(.22,1,.36,1);
 }
 body.sidebar-collapsed .wrapper > .sidebar { width: 78px !important; flex-basis: 78px !important; }
-.nav-toggle-button { position: fixed !important; top: 14px !important; left: 236px !important; z-index: 1200 !important; }
-body.sidebar-collapsed .nav-toggle-button { left: 94px !important; }
-.main-content > .topbar { padding-left: 70px !important; }
+.main-content > .topbar { margin:0 0 18px !important; padding-left:16px !important; }
 @media (max-width: 768px) {
     .nav-toggle-button { left: 14px !important; width: 44px !important; height: 44px !important; }
     .main-content > .topbar { padding-left: 68px !important; }
@@ -100,7 +111,7 @@ body.sidebar-collapsed .nav-toggle-button { left: 94px !important; }
 </head>
 
 <body data-logout-url="{% url 'cerrar_sesion' %}" data-logout-success-url="{% url 'index' %}" data-csrf-token="{{ csrf_token }}">
-<button type="button" class="nav-toggle-button" aria-label="Contraer menú de navegación" aria-controls="panel-navigation" aria-expanded="true" title="Contraer o expandir menú" onclick="window.toggleAdminSidebar && window.toggleAdminSidebar()"><i class="fa-solid fa-bars-staggered" aria-hidden="true"></i></button><div class="nav-menu-overlay" aria-hidden="true"></div>
+<div class="nav-menu-overlay" aria-hidden="true"></div>
 
 <div class="wrapper">
 
@@ -226,6 +237,39 @@ body.sidebar-collapsed .nav-toggle-button { left: 94px !important; }
     <!-- ========================================= -->
 
     <main class="content main-content">
+
+        <header class="topbar docente-account-bar" aria-label="Cuenta docente">
+            <div class="admin-page-heading docente-page-heading">
+                <button type="button" class="nav-toggle-button" aria-label="Contraer menú de navegación" aria-controls="panel-navigation" aria-expanded="true" title="Contraer o expandir menú" onclick="window.toggleAdminSidebar && window.toggleAdminSidebar()"><i class="fa-solid fa-bars-staggered" aria-hidden="true"></i></button>
+                <h5 class="docente-account-heading">
+                    {% with ruta=request.resolver_match.url_name %}
+                        {% if ruta == 'dashboard_docente' %}Inicio
+                        {% elif ruta == 'notificaciones' %}Notificaciones
+                        {% elif ruta == 'cursos_docente' %}Mis cursos
+                        {% elif ruta == 'calificaciones_docente' or ruta == 'editar_calificacion' or ruta == 'guardar_calificacion' or ruta == 'crear_actividad_calificacion' or ruta == 'guardar_calificacion_actividad' %}Calificaciones
+                        {% elif ruta == 'boletines_docente' or ruta == 'editar_boletin_docente' %}Boletines
+                        {% elif ruta == 'asistencia_docente' or ruta == 'obtener_datos_asistencia' or ruta == 'guardar_asistencia_ajax' or ruta == 'guardar_asistencia' or ruta == 'eliminar_asistencia' or ruta == 'historial_asistencia' %}Asistencia
+                        {% elif ruta == 'configuracion_docente' or ruta == 'configuracion_cuenta' %}Configuración
+                        {% elif ruta == 'carga_academica' %}Carga académica
+                        {% elif ruta == 'horarios_docente' or ruta == 'detalle_horario_docente' %}Horarios
+                        {% elif ruta == 'listar_eventos_docente' %}Eventos
+                        {% elif ruta == 'listar_tareas_docentes' or ruta == 'crear_tarea_docente' or ruta == 'editar_tarea_docente' or ruta == 'eliminar_tarea_docente' or ruta == 'respuesta_alumnos' or ruta == 'ver_respuestas' or ruta == 'habilitar_deshabilitar_tarea' or ruta == 'habilitar_deshabilitar_tarea_alumno' or ruta == 'repetir_tarea_alumno' %}Tareas
+                        {% else %}Panel docente{% endif %}
+                    {% endwith %}
+                </h5>
+            </div>
+            <div class="docente-account-user">
+                <a class="docente-topbar-notifications" href="{% url 'notificaciones' %}" aria-label="Notificaciones: {{ notificaciones_sin_leer }} sin leer" title="Notificaciones">
+                    <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                    {% if notificaciones_sin_leer %}<span class="docente-topbar-notification-count">{{ notificaciones_sin_leer }}</span>{% endif %}
+                </a>
+                <div class="docente-account-avatar" aria-hidden="true">{{ request.user.first_name|default:request.user.username|first|upper }}{{ request.user.last_name|default:""|first|upper }}</div>
+                <div class="docente-account-copy">
+                    <span class="docente-account-name">{{ request.user.get_full_name|default:request.user.documento|default:request.user.username }}</span>
+                    <span class="docente-account-role">{{ request.user.rol.nombre|default:"Docente"|title }}</span>
+                </div>
+            </div>
+        </header>
 
         {% block content %}
 

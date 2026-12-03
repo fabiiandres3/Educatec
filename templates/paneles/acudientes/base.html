@@ -243,11 +243,40 @@
 </style>
     <link rel="stylesheet" href="{% static 'css/paneles/educatec_paneles.css' %}?v=dark-tareas-20261124">
     <link rel="stylesheet" href="{% static 'css/paneles/dashboard_acudientes.css' %}?v=guardian-layout-20261124">
+<style>
+    .guardian-account-topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; width:100%; min-height:68px; margin:0 0 20px; padding:12px 18px; border:1px solid rgba(255,255,255,.9); border-radius:20px; background:rgba(248,250,252,.9); color:#0f172a; box-shadow:0 10px 28px rgba(19,43,91,.08); }
+    .guardian-page-heading { display:flex; align-items:center; gap:12px; min-width:0; }
+    .guardian-page-title { margin:0; color:#0f172a; font-size:16px; font-weight:750; }
+    .guardian-account-topbar .nav-toggle-button { position:static!important; top:auto!important; left:auto!important; z-index:auto!important; display:grid!important; flex:0 0 40px; place-items:center; width:40px!important; height:40px!important; border:1px solid #475569!important; border-radius:11px!important; background:#0f172a!important; color:#e2e8f0!important; font-size:16px!important; box-shadow:0 5px 14px rgba(15,23,42,.17)!important; }
+    .guardian-topbar-actions { display:flex; align-items:center; gap:10px; min-width:0; }
+    .guardian-topbar-notifications { position:relative; display:grid; flex:0 0 42px; place-items:center; width:42px; height:42px; border:1px solid #cbd5e1; border-radius:13px; background:#e8eef7; color:#2563eb; text-decoration:none; }
+    .guardian-topbar-notifications i { font-size:16px; }
+    .guardian-topbar-count { position:absolute; top:-5px; right:-5px; display:grid; min-width:19px; height:19px; place-items:center; padding:0 4px; border:2px solid #f8fafc; border-radius:999px; background:#f43f5e; color:#fff; font-size:10px; font-weight:700; }
+    .guardian-account-avatar { display:grid; flex:0 0 36px; place-items:center; width:36px; height:36px; border-radius:50%; background:#0b1220; color:#fff; font-size:12px; font-weight:700; box-shadow:0 4px 11px rgba(15,23,42,.16); }
+    .guardian-account-copy { display:grid; min-width:0; gap:2px; }
+    .guardian-account-name { overflow:hidden; max-width:230px; color:#111827; font-size:15px; font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
+    .guardian-account-role { color:#64748b; font-size:12px; }
+    html[data-theme="dark"] .guardian-account-topbar { border-color:rgba(203,213,225,.15); background:rgba(11,20,36,.92); color:#e5edf9; }
+    html[data-theme="dark"] .guardian-page-title, html[data-theme="dark"] .guardian-account-name { color:#e5edf9; }
+    html[data-theme="dark"] .guardian-account-role { color:#a8b5c9; }
+    @media(max-width:640px) {
+        .guardian-account-topbar { gap:8px; padding:9px 10px; }
+        .guardian-page-heading { gap:8px; }
+        .guardian-page-title { font-size:15px; }
+        .guardian-topbar-actions { gap:7px; }
+        .guardian-account-avatar { flex-basis:34px; width:34px; height:34px; }
+        .guardian-account-name { max-width:clamp(76px,24vw,145px); font-size:13px; }
+        .guardian-account-role { font-size:11px; }
+    }
+    @media(max-width:390px) { .guardian-account-copy { display:none; } }
+    .guardian-layout > .main-content { padding-top:24px!important; }
+    @media(max-width:768px) { .guardian-layout > .main-content { padding-top:14px!important; } }
+</style>
 </head>
 
 
 <body data-logout-url="{% url 'cerrar_sesion' %}" data-logout-success-url="{% url 'index' %}" data-csrf-token="{{ csrf_token }}">
-<button type="button" class="nav-toggle-button" aria-label="Contraer menú de navegación" aria-controls="panel-navigation" aria-expanded="true" title="Contraer o expandir menú" onclick="window.toggleAdminSidebar && window.toggleAdminSidebar()"><i class="fa-solid fa-bars-staggered" aria-hidden="true"></i></button><div class="nav-menu-overlay" aria-hidden="true"></div>
+<div class="nav-menu-overlay" aria-hidden="true"></div>
 
 <div class="guardian-layout">
 
@@ -310,6 +339,37 @@
 
         <main class="main-content">
           <div class="portal-content">
+
+            <header class="guardian-account-topbar" aria-label="Cuenta del acudiente">
+                <div class="guardian-page-heading">
+                    <button type="button" class="nav-toggle-button" data-storage-key="educatec-guardian-sidebar-collapsed" aria-label="Contraer menú de navegación" aria-controls="panel-navigation" aria-expanded="true" title="Contraer o expandir menú" onclick="window.toggleAdminSidebar && window.toggleAdminSidebar()">
+                        <i class="fa-solid fa-bars-staggered" aria-hidden="true"></i>
+                    </button>
+                    <h1 class="guardian-page-title">
+                        {% with ruta=request.resolver_match.url_name %}
+                            {% if ruta == 'dashboard_acudiente' %}Inicio
+                            {% elif ruta == 'notificaciones' %}Notificaciones
+                            {% elif ruta == 'eventos_acudiente' %}Agenda escolar
+                            {% elif ruta == 'horario_alumno_acudiente' %}Horario del estudiante
+                            {% elif ruta == 'boletin_alumno_acudiente' %}Boletines
+                            {% elif ruta == 'detalle_alumno_acudiente' %}Detalle del estudiante
+                            {% elif ruta == 'configuracion_cuenta' %}Mi cuenta
+                            {% else %}Portal familiar{% endif %}
+                        {% endwith %}
+                    </h1>
+                </div>
+                <div class="guardian-topbar-actions">
+                    <a class="guardian-topbar-notifications" href="{% url 'notificaciones' %}" aria-label="Notificaciones: {{ notificaciones_sin_leer }} sin leer" title="Notificaciones">
+                        <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                        {% if notificaciones_sin_leer %}<span class="guardian-topbar-count">{{ notificaciones_sin_leer }}</span>{% endif %}
+                    </a>
+                    <div class="guardian-account-avatar" aria-hidden="true">{{ request.user.first_name|default:request.user.username|first|upper }}{{ request.user.last_name|default:""|first|upper }}</div>
+                    <div class="guardian-account-copy">
+                        <span class="guardian-account-name">{{ request.user.get_full_name|default:request.user.documento|default:request.user.username }}</span>
+                        <span class="guardian-account-role">{{ request.user.rol.nombre|default:"Acudiente"|title }}</span>
+                    </div>
+                </div>
+            </header>
 
             {% block content %}
             {% endblock %}

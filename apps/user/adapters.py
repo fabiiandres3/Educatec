@@ -3,6 +3,7 @@
 from allauth.socialaccount.adapter import (
     DefaultSocialAccountAdapter
 )
+from allauth.account.adapter import DefaultAccountAdapter
 from allauth.account.forms import SignupForm as AccountSignupFormBase
 from allauth.socialaccount.forms import SignupForm
 from django import forms
@@ -11,6 +12,30 @@ from apps.user.models import (
     Usuario,
     Roles
 )
+
+
+class CustomAccountAdapter(DefaultAccountAdapter):
+    """Avoid showing a success flash message after login."""
+
+    def add_message(
+        self,
+        request,
+        level,
+        message_template=None,
+        message_context=None,
+        extra_tags="",
+        message=None,
+    ):
+        if message_template == "account/messages/logged_in.txt":
+            return
+        return super().add_message(
+            request,
+            level,
+            message_template=message_template,
+            message_context=message_context,
+            extra_tags=extra_tags,
+            message=message,
+        )
 
 
 class AccountSignupForm(AccountSignupFormBase):

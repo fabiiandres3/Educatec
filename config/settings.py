@@ -80,6 +80,10 @@ SECURE_HSTS_PRELOAD = False
 
 INSTALLED_APPS = [
 
+    # Place the user app before django.contrib.auth so its createsuperuser
+    # management command takes precedence over Django's built-in command.
+    'apps.user',
+
     # -----------------------------------------------------
     # Django
     # -----------------------------------------------------
@@ -119,7 +123,6 @@ INSTALLED_APPS = [
     # -----------------------------------------------------
 
     'apps.alumnos',
-    'apps.user',
     'apps.soporte',
     'apps.paneles',
     'apps.clases',
@@ -138,6 +141,8 @@ INSTALLED_APPS = [
 # =========================================================
 
 SITE_ID = int(os.environ.get("SITE_ID", "2"))
+
+ACCOUNT_ADAPTER = "apps.user.adapters.CustomAccountAdapter"
 
 
 # =========================================================

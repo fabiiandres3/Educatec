@@ -304,8 +304,8 @@ def Registrar_usuario(request):
             # -------------------------------------------------
 
             rol_usuario, _ = Roles.objects.get_or_create(
-                nombre__iexact="alumno",
-                defaults={"nombre": "Alumno"},
+                nombre__iexact="usuario",
+                defaults={"nombre": "Usuario"},
             )
 
             # -------------------------------------------------
@@ -329,11 +329,6 @@ def Registrar_usuario(request):
 
             usuario.is_active = True
             usuario.save()
-
-            messages.success(
-                request,
-                "Cuenta de alumno creada correctamente. Ya puedes iniciar sesión.",
-            )
 
             return redirect("login")
 
@@ -485,8 +480,6 @@ def iniciar_sesion(request):
 
             if usuario is not None:
                 login(request, usuario)
-
-                messages.success(request, f"Bienvenido, {usuario.username}.")
 
                 return redirect("redireccionar_por_rol")
 
